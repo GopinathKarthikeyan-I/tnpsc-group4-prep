@@ -1,7 +1,7 @@
 """Builds assets/data/*.json from data/src/*.py. Run: python3 data/build.py"""
 import json, sys, os, collections
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
-import pa2025, gs2025, pa2024, gs2024, fresh1, tags, notes_gs2025, notes_gs2024, notes_pa2025, notes_pa2024
+import corrections, pa2025, gs2025, pa2024, gs2024, fresh1, tags, notes_gs2025, notes_gs2024, notes_pa2025, notes_pa2024
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'data'); os.makedirs(OUT, exist_ok=True)
 L = 'ABCD'
 def pa(rows, src):
@@ -20,6 +20,33 @@ for b in bank:
         e, s = NOTES[b['id']]
         if e: b['e'] = e
         if s: b['s'] = s
+
+# ---- official TNPSC final keys + corrections ----
+import re as _re
+KEYS = {}
+for y in ('2025','2024'):
+    toks = open(os.path.join(os.path.dirname(__file__),'keys',f'g4_{y}.txt')).read().split('\n',1)[1].split()
+    for i,t in enumerate(toks,1): KEYS[f'G4-{y}-{i}'] = t
+for b in bank:
+    if b['id'] in corrections.C:
+        for k,v in corrections.C[b['id']].items():
+            if k=='e' and not v: b.pop('e',None)
+            else: b[k]=v
+    t = KEYS.get(b['id'])
+    if not t: continue
+    if t == 'ALL':
+        b['k'] = 'all'
+    else:
+        acc = t.split('/')
+        if b['a'] not in acc: b['a'] = acc[0]
+        b['k'] = 'multi:'+t if len(acc)>1 else 'official'
+    # answer is now verified: drop 'please verify' caveats
+    for f in ('x','e'):
+        if b.get(f):
+            s = _re.sub(r'\s*⚠[^.।]*?(verify|சரிபார்க்கவும்|final key|விடைக்குறிப்பு)[^.]*\.?', '', b[f]).strip()
+            s = _re.sub(r'\s*⚠\s*(verify|சரிபார்க்கவும்)\.?$', '', s).strip()
+            if b.get('k')=='official': s = _re.sub(r'\s*⚠\s*(memorise\.?)?\s*$', lambda m: (' Memorise.' if m.group(1) else ''), s).strip()
+            if s != b[f]: b[f] = s
 for b in bank:
     assert b['a'] in (None, *L), b['id']; assert len(b['o']) == 4, b['id']
 

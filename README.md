@@ -21,9 +21,9 @@ Free, open study kit for **TNPSC Group 4** (also useful for Group 3, which uses 
 ## Status
 | Paper | Status |
 |---|---|
-| Group 4 2025 Part A + Part B | ✅ all 200 answered with reasoning (⚠ marks where TNPSC's final key may differ) |
+| Group 4 2025 Part A + Part B | ✅ all 200 answered, **verified against TNPSC final key** (186/200 matched first time; 14 corrected) |
 | Fresh Set 1 | ✅ 91 new questions (51 GS bilingual, 40 Tamil) on predicted topics |
-| Group 4 2024 Part A + Part B | ✅ all 200 answered with reasoning |
+| Group 4 2024 Part A + Part B | ✅ all 200 answered, **verified against TNPSC final key** (196/200 matched; 4 corrected) |
 | Elimination logic + source | ✅ on all 400 past-paper questions, plus a Logic page |
 | Group 4 2022 | ✅ tagged for trend analysis · ⏳ answers next |
 | Group 4 2019, Group 3 papers | ⏳ to be added |

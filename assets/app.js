@@ -39,10 +39,11 @@ function qHTML(q, i, opts={}){
   return meta + both + op + `<button class="opt" data-k="E"><b>(E)</b>${lang==='ta'?'விடை தெரியவில்லை':'Answer not known'}</button>`;
 }
 function reveal(card, q, chosen){
-  card.querySelectorAll('.opt').forEach(b=>{ const k=b.dataset.k; b.disabled=true; if(k===q.a) b.classList.add('right'); else if(k===chosen) b.classList.add('wrong'); });
+  card.querySelectorAll('.opt').forEach(b=>{ const k=b.dataset.k; b.disabled=true; if(okSet(q).includes(k)) b.classList.add('right'); else if(k===chosen) b.classList.add('wrong'); });
   const x=document.createElement('div'); x.className='exp';
   x.innerHTML = (q.a? `<b>${lang==='ta'?'விடை':'Answer'}: (${q.a})</b> ` : '<b>No single valid option.</b> ') + esc(q.x||'')
     + (q.e ? `<div class="elim"><b>${lang==='ta'?'தவறானவற்றை நீக்கும் முறை':'How to eliminate'}:</b> ${esc(q.e)}</div>` : '')
+    + (q.k ? `<div class="kbadge">${q.k==='official'?'✔ Verified with TNPSC final answer key':q.k==='all'?'✔ TNPSC awarded marks for all options (faulty question)':'✔ TNPSC accepted: '+q.k.slice(6).replace(/\//g,' or ')}</div>` : '')
     + (q.s ? `<div class="src">${lang==='ta'?'மூலம்':'Source'}: ${esc(q.s)}</div>` : '');
   card.appendChild(x);
 }
@@ -84,6 +85,8 @@ const SETS = () => {
   list.push({id:'apt', title:'Aptitude & Reasoning sprint', sub:'All aptitude/reasoning Q · 1 min each', qs:by(q=>q.part==='B'&&(q.unit==='A'||q.unit==='R')&&q.a), min:null});
   return list;
 };
+const okSet = q => q.k==='all' ? ['A','B','C','D'] : (q.k&&q.k.startsWith('multi:') ? q.k.slice(6).split('/') : [q.a]);
+const isRight = (q,ans) => !!ans && ans!=='E' && okSet(q).includes(ans);
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a; };
 let M=null;
 function renderSetup(){
@@ -93,7 +96,7 @@ function renderSetup(){
 }
 function startMock(id){
   const s=SETS().find(x=>x.id===id); let qs = s.qs || [...shuffle(BANK.filter(q=>q.a&&q.part==='A')).slice(0,50), ...shuffle(BANK.filter(q=>q.a&&q.part==='B')).slice(0,50)];
-  qs = qs.filter(q=>q.a); const min = s.min || qs.length;
+  qs = qs.filter(q=>q.a||q.k==='all'); const min = s.min || qs.length;
   M={s, qs, ans:{}, i:0, end:Date.now()+min*60e3};
   $('#mockSetup').hidden=true; $('#mockResult').hidden=true; $('#mockRun').hidden=false; $('#mTitle').textContent=s.title;
   $('#mGrid').innerHTML = qs.map((_,i)=>`<button data-i="${i}">${i+1}</button>`).join('');
@@ -112,7 +115,7 @@ $('#mSubmit').onclick=()=>{ const un=M.qs.length-Object.keys(M.ans).length; if(u
 function confirmInline(un){ const b=$('#mSubmit'); if(b.dataset.armed){ return true; } b.dataset.armed=1; b.textContent=`${un} unanswered — click again to submit`; setTimeout(()=>{delete b.dataset.armed;b.textContent='Submit'},4000); return false; }
 function finish(){
   if(!M) return; clearInterval(M.t); const r={A:[0,0],B:[0,0]}, units={}; let unshaded=0;
-  M.qs.forEach(q=>{ const a=M.ans[q.id]; if(!a) unshaded++; const ok=a===q.a; r[q.part][0]+=ok?1:0; r[q.part][1]++; const k=q.part+':'+q.unit; units[k]=units[k]||[0,0]; units[k][0]+=ok?1:0; units[k][1]++; });
+  M.qs.forEach(q=>{ const a=M.ans[q.id]; if(!a) unshaded++; const ok=isRight(q,a); r[q.part][0]+=ok?1:0; r[q.part][1]++; const k=q.part+':'+q.unit; units[k]=units[k]||[0,0]; units[k][0]+=ok?1:0; units[k][1]++; });
   const marks = p => r[p][0]*1.5; const total=marks('A')+marks('B'); const max=M.qs.length*1.5; const pct=Math.round(total/max*100);
   const gate = r.A[1]===100 ? (marks('A')>=60) : null;
   let note=''; if(gate===false) note=`<p class="fail"><b>Part A ${marks('A')}/150 is below 60 — in the real exam Part B would not be evaluated.</b></p>`;
@@ -127,7 +130,7 @@ function finish(){
   const h=store.get('history',[]); h.push({when:new Date().toLocaleString(),title:M.s.title,score:total,max,pct}); store.set('history',h.slice(-50));
   const done=M; M=null;
   $('#again').onclick=()=>{ R.hidden=true; $('#mockSetup').hidden=false; renderSetup(); };
-  $('#review').onclick=()=>{ const box=$('#rev'); box.innerHTML=''; done.qs.forEach((q,i)=>{ const a=done.ans[q.id]; if(a===q.a) return; const c=document.createElement('div'); c.className='card qcard'; c.innerHTML=qHTML(q,i+1); box.appendChild(c); reveal(c,q,a); }); };
+  $('#review').onclick=()=>{ const box=$('#rev'); box.innerHTML=''; done.qs.forEach((q,i)=>{ const a=done.ans[q.id]; if(isRight(q,a)) return; const c=document.createElement('div'); c.className='card qcard'; c.innerHTML=qHTML(q,i+1); box.appendChild(c); reveal(c,q,a); }); };
 }
 
 /* ---------- boot ---------- */
