@@ -65,8 +65,16 @@ for m in LT:
     for pid in t['past']: assert pid in ids, (m, pid)
     for q in qs: assert q['a'] in L and len(q['o']) == 4
     guide += qs
+    import lessons as _ls
+    if t['id'] in _ls.LESSONS:
+        t['lessons'] = _ls.LESSONS[t['id']]
+        allids = ids | {q['id'] for q in guide}
+        for les in t['lessons']:
+            for c in les['cards']:
+                if c['type'] == 'boss': assert c['id'] in allids, c['id']
+                if 'a' in c: assert 0 <= c['a'] < len(c['opts']), c
     json.dump(t, open(f"{OUT}/learn/{t['id']}.json", 'w'), ensure_ascii=False, separators=(',', ':'))
-    idx.append(dict(id=t['id'], icon=t['icon'], title=t['title'], tag=t['tag'], nq=len(qs)))
+    idx.append(dict(id=t['id'], icon=t['icon'], title=t['title'], tag=t['tag'], nq=len(qs), nl=len(t.get('lessons', []))))
 json.dump(idx, open(f'{OUT}/learn/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 with open(f'{OUT}/q-guide.json', 'w') as f: f.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in guide) + '\n]\n')
 print('Aptitude Guide:', len(guide), 'questions;', collections.Counter(q['tp'] for q in guide))

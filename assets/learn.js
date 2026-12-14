@@ -29,21 +29,24 @@ async function renderHome(){
     <a class="card tcard" href="#learn?t=${t.id}">
       <div class="ticon">${t.icon}</div><div class="tnum">${U('Step','படி')} ${i+1}</div>
       <h3>${esc(T(t.title))}</h3><p class="muted">${esc(T(t.tag))}</p>
-      <div class="tfoot"><span class="stars">${stars(s)}</span><span class="muted">${t.nq} ${U('practice Q','பயிற்சி வினா')}</span></div></a>`; }).join('')}</div>`;
+      <div class="tfoot"><span class="stars">${stars(s)}</span><span class="muted">${t.nl?`🚀 ${t.nl} ${U('lessons','பாடங்கள்')} · `:''}${t.nq} ${U('Q','வினா')}</span></div></a>`; }).join('')}</div>`;
 }
 
 /* ---------- topic page ---------- */
 const TABS = [['learn','📖','Learn','கற்க'],['ways','🔀','3 ways','3 வழிகள்'],['examples','✏️','Examples','எடுத்துக்காட்டு'],['play','🎮','Play','விளையாடு'],['past','📜','Real TNPSC','உண்மை வினாக்கள்'],['quiz','🏆','Quiz','வினாடி வினா'],['cheat','📌','Cheat sheet','சுருக்கக் குறிப்பு']];
-async function renderTopic(id, tab){
+async function renderTopic(id, tab, li){
   const box = $('#learnBody'); const t = await loadTopic(id); const idx = await loadIdx();
   const i = idx.findIndex(x=>x.id===id); const nxt = idx[i+1];
-  tab = tab || 'learn'; const s=(prog()[id]||{}).stars||0;
+  const hasL = !!(t.lessons && t.lessons.length && window.LESSON); tab = tab || (hasL ? 'lessons' : 'learn'); const s=(prog()[id]||{}).stars||0;
+  const tabs = hasL ? [['lessons','🚀','Lessons','பாடங்கள்'], ...TABS.map(x=>x[0]==='learn'?['learn','📖','Read','படிக்க']:x)] : TABS;
   box.innerHTML = `<p><a href="#learn">← ${U('All topics','அனைத்துத் தலைப்புகள்')}</a></p>
    <div class="thead"><span class="ticon">${t.icon}</span><div><h1>${esc(T(t.title))}</h1><p class="muted">${esc(T(t.tag))} · <span class="stars">${stars(s)}</span></p></div></div>
-   <div class="tabs">${TABS.map(([k,ic,en,ta])=>`<a class="${k===tab?'on':''}" href="#learn?t=${id}&v=${k}">${ic} ${U(en,ta)}</a>`).join('')}</div>
+   <div class="tabs">${tabs.map(([k,ic,en,ta])=>`<a class="${k===tab||(k==='lessons'&&tab==='lesson')?'on':''}" href="#learn?t=${id}&v=${k}">${ic} ${U(en,ta)}</a>`).join('')}</div>
    <div id="tbody"></div>
    ${nxt?`<p class="nexttopic"><a class="btn ghost" href="#learn?t=${nxt.id}">${U('Next topic','அடுத்த தலைப்பு')}: ${nxt.icon} ${esc(T(nxt.title))} →</a></p>`:''}`;
   const b = $('#tbody');
+  if(tab==='lessons') LESSON.path(t, b);
+  if(tab==='lesson') LESSON.play(t, +li||0, b);
   if(tab==='learn') b.innerHTML = (t.why?kili(T(t.why)):'') + t.sections.map(s=>`<div class="card lsec"><h2>${T(s.h)}</h2>${T(s.body)}</div>`).join('')
       + `<div class="card"><h2>${U('Formula card','சூத்திர அட்டை')}</h2><table class="ftab">${t.formulas.map(f=>`<tr><td class="fx">${f.f}</td><td>${T(f.d)}</td></tr>`).join('')}</table></div>`;
   if(tab==='ways') b.innerHTML = kili(U('Same question, different roads. Pick the one that feels fastest to <i>you</i> — and use another one to double-check.','ஒரே கணக்கு, வெவ்வேறு பாதைகள். உங்களுக்கு வேகமாகத் தோன்றும் வழியைத் தேர்ந்தெடுங்கள் — சரிபார்க்க இன்னொரு வழியைப் பயன்படுத்துங்கள்.'))
@@ -236,10 +239,10 @@ dice(el){
 async function onRoute(){
   if(!location.hash.startsWith('#learn')) return;
   const qs = new URLSearchParams(location.hash.split('?')[1]||''); const t=qs.get('t');
-  try{ if(t) await renderTopic(t, qs.get('v')); else await renderHome(); }
+  try{ if(t) await renderTopic(t, qs.get('v'), qs.get('l')); else await renderHome(); }
   catch(e){ $('#learnBody').innerHTML='<p class="card">Could not load the guide: '+esc(e)+'</p>'; }
 }
-window.LEARN = { refresh: onRoute };
+window.LEARN = { refresh: onRoute, confetti };
 addEventListener('hashchange', onRoute);
 document.addEventListener('bankready', onRoute);
 })();
