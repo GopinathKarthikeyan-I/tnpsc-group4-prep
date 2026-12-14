@@ -11,7 +11,7 @@ const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- i18n (UI chrome) ---------- */
-const TA = {tag:'முந்தைய வினாத்தாள் · போக்கு · மாதிரித் தேர்வு', n_home:'முகப்பு', n_syl:'பாடத்திட்டம்', n_tr:'போக்கு ஆய்வு', n_pr:'பயிற்சி', n_mock:'மாதிரித் தேர்வு', n_logic:'நீக்கும் முறை', n_rev:'மீள்பார்வை',
+const TA = {tag:'முந்தைய வினாத்தாள் · போக்கு · மாதிரித் தேர்வு', n_home:'முகப்பு', n_syl:'பாடத்திட்டம்', n_tr:'போக்கு ஆய்வு', n_pr:'பயிற்சி', n_mock:'மாதிரித் தேர்வு', n_logic:'நீக்கும் முறை', n_pat:'வினா அமைப்பு', n_rev:'மீள்பார்வை',
  h1:'குரூப் 4 வெற்றி — TNPSC உண்மையில் கேட்பதைப் படியுங்கள்', lead:'விளக்கத்துடன் தீர்க்கப்பட்ட முந்தைய வினாத்தாள்கள், வினாவாரியான போக்கு ஆய்வு, OMR போலவே மதிப்பிடும் நேரக்கட்டுப்பாட்டு மாதிரித் தேர்வுகள்.',
  c1:'மாதிரித் தேர்வு தொடங்கு', c2:'போக்கைப் பார்', next:'அடுத்த தேர்வு — குரூப் 4', plan:'20 டிசம்பர் 2026-க்கு முன் 6 நாள் திட்டம்',
  s1:'பகுதி அ தமிழ் (100 வினா, 150 மதிப்பெண்) + பகுதி ஆ பொது அறிவு 75 & திறனறிவு 25 (150). ஒவ்வொரு வினாவுக்கும் 1.5; எதிர்மறை மதிப்பெண் இல்லை.',
@@ -132,6 +132,56 @@ function finish(){
   $('#again').onclick=()=>{ R.hidden=true; $('#mockSetup').hidden=false; renderSetup(); };
   $('#review').onclick=()=>{ const box=$('#rev'); box.innerHTML=''; done.qs.forEach((q,i)=>{ const a=done.ans[q.id]; if(isRight(q,a)) return; const c=document.createElement('div'); c.className='card qcard'; c.innerHTML=qHTML(q,i+1); box.appendChild(c); reveal(c,q,a); }); };
 }
+
+
+/* ---------- pattern generator ---------- */
+let FACTS=[], PAT={};
+const pick = (arr,n) => shuffle(arr).slice(0,n);
+const uniqRight = rows => { const seen=new Set(); return rows.filter(r=>{ const k=String(r[1]); if(seen.has(k)) return false; seen.add(k); return true; }); };
+const roman = ['(i)','(ii)','(iii)','(iv)'];
+function permOpts(correct){ const set=new Set([correct.join(' ')]); let guard=0; while(set.size<4 && guard++<200){ set.add(shuffle(correct).join(' ')); } return shuffle([...set]); }
+function mk(t, q, o, a, x, e){ return {id:'gen-'+Math.random().toString(36).slice(2,8), src:'Generated', part:t.part, unit:t.unit, q, o, a, x, e, s:'Fact table: '+t.en}; }
+const GEN = {
+  direct(t){ const rows=uniqRight(t.rows); const r=pick(rows,1)[0]; const others=pick(rows.filter(x=>x!==r),3).map(x=>String(x[1]));
+    const o=shuffle([String(r[1]),...others]); const a='ABCD'[o.indexOf(String(r[1]))];
+    return mk(t, `${t.ta} / ${t.en}: ${r[0]} — ?`, o, a, `${r[0]} → ${r[1]}`, `Recall the pair directly; the other three belong to ${others.length} other items in the same table.`); },
+  match(t){ const rows=pick(uniqRight(t.rows),4); const rights=shuffle(rows.map(r=>r[1]));
+    const code=rows.map(r=>rights.indexOf(r[1])+1); const o=permOpts(code); const a='ABCD'[o.indexOf(code.join(' '))];
+    const q=`${t.ta} — பொருத்துக / Match: ` + rows.map((r,i)=>`(${'abcd'[i]}) ${r[0]}`).join(' ') + ' — ' + rights.map((v,i)=>`${i+1}. ${v}`).join(' ');
+    const sure=rows[0]; const left=o.filter(s=>s.split(' ')[0]===String(code[0])).length;
+    return mk(t, q, o, a, rows.map(r=>`${r[0]} – ${r[1]}`).join('; '), `Sure pair: ${sure[0]} – ${sure[1]} → (a) = ${code[0]} leaves ${left} option(s).`); },
+  wrong(t){ const rows=pick(uniqRight(t.rows),4); const k=Math.floor(Math.random()*4); const swap=pick(uniqRight(t.rows).filter(r=>!rows.includes(r)),1)[0] || rows[(k+1)%4];
+    const shown=rows.map((r,i)=> i===k ? [r[0],swap[1]] : r); const o=shown.map(r=>`${r[0]} – ${r[1]}`);
+    return mk(t, `${t.ta} — தவறான இணை எது? / Which pair is incorrectly matched?`, o, 'ABCD'[k], `${rows[k][0]} actually goes with ${rows[k][1]}.`, 'Check each pair you are sure of; the planted error is a value from another row of the same table.'); },
+  multi(t){ const rows=pick(uniqRight(t.rows),3); const falseIdx=new Set(pick([0,1,2],1+Math.floor(Math.random()*2)));
+    const pool=uniqRight(t.rows).filter(r=>!rows.includes(r));
+    const st=rows.map((r,i)=> falseIdx.has(i) ? `${r[0]} – ${pick(pool,1)[0][1]}` : `${r[0]} – ${r[1]}`);
+    const trueSet=[0,1,2].filter(i=>!falseIdx.has(i)); const label=s=>s.length? s.map(i=>roman[i]).join(' and ')+' only' : 'None';
+    const all=[[0],[1],[2],[0,1],[0,2],[1,2],[]]; const correct=label(trueSet);
+    const o=shuffle([correct,...pick(all.map(label).filter(x=>x!==correct),3)]);
+    return mk(t, `${t.ta} — சரியான கூற்றுகள் / Which statements are true? ` + st.map((s,i)=>`${roman[i]} ${s}`).join('  '), o, 'ABCD'[o.indexOf(correct)],
+      rows.map(r=>`${r[0]} – ${r[1]}`).join('; '), 'Find one statement you know is false and delete every option containing it.'); },
+  order(t){ if(t.kind!=='dated') return GEN.match(t); const rows=pick(t.rows,4); const sorted=[...rows].sort((p,q)=>p[1]-q[1]);
+    const code=sorted.map(r=>rows.indexOf(r)+1); const o=permOpts(code); const a='ABCD'[o.indexOf(code.join(' '))];
+    return mk(t, `${t.ta} — காலவரிசைப்படுத்துக / Arrange chronologically: ` + rows.map((r,i)=>`${i+1}. ${r[0]}`).join('  '), o, a,
+      sorted.map(r=>`${r[0]} (${r[1]})`).join(' → '), `Anchor the earliest (${sorted[0][0]}) and the latest (${sorted[3][0]}); usually one option has both.`); },
+};
+function generate(){
+  const tid=$('#gTable').value, fmt=$('#gFmt').value, n=+$('#gN').value; const out=[];
+  for(let i=0;i<n;i++){ const t= tid ? FACTS.find(x=>x.id===tid) : pick(fmt==='order' ? FACTS.filter(x=>x.kind==='dated') : FACTS,1)[0];
+    const fmts = t.kind==='dated' ? ['order','direct','match','multi'] : ['direct','match','wrong','multi'];
+    const f = fmt==='mix' ? pick(fmts,1)[0] : (fmt==='order' && t.kind!=='dated' ? 'match' : fmt);
+    out.push(GEN[f](t)); }
+  $('#gOut').innerHTML=''; out.forEach((q,i)=>{ const c=document.createElement('div'); c.className='card qcard'; c.innerHTML=qHTML(q,i+1);
+    c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>reveal(c,q,b.dataset.k)); $('#gOut').appendChild(c); });
+}
+function renderPatterns(){
+  const units=Object.keys(UNITS.B), F=['DIRECT','MULTI','AR','MATCH','ORDER','WRONG']; const B=PAT.B||{};
+  $('#patTable').innerHTML='<table class="t"><tr><th>Unit</th>'+F.map(f=>`<th>${f}</th>`).join('')+'</tr>'+units.map(u=>`<tr><td>${esc(unitName('B',u))}</td>${F.map(f=>`<td>${(B[u]||{})[f]||''}</td>`).join('')}</tr>`).join('')+'</table>';
+  $('#gTable').innerHTML='<option value="">All topics</option>'+FACTS.map(t=>`<option value="${t.id}">${esc(t.en)}</option>`).join('');
+  $('#gGo').onclick=generate;
+}
+Promise.all([fetch('assets/data/facts.json').then(r=>r.json()), fetch('assets/data/patterns.json').then(r=>r.json())]).then(([f,p])=>{ FACTS=f; PAT=p; renderPatterns(); }).catch(()=>{});
 
 /* ---------- boot ---------- */
 fetch('assets/data/manifest.json').then(r=>r.json()).then(m=>Promise.all([Promise.all(m.map(f=>fetch('assets/data/'+f).then(r=>r.json()))).then(x=>x.flat()), fetch('assets/data/stats.json').then(r=>r.json())])).then(([b,s])=>{

@@ -1,7 +1,7 @@
 """Builds assets/data/*.json from data/src/*.py. Run: python3 data/build.py"""
 import json, sys, os, collections
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
-import corrections, pa2025, gs2025, pa2024, gs2024, fresh1, tags, notes_gs2025, notes_gs2024, notes_pa2025, notes_pa2024
+import facts, corrections, pa2025, gs2025, pa2024, gs2024, fresh1, tags, notes_gs2025, notes_gs2024, notes_pa2025, notes_pa2024
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'data'); os.makedirs(OUT, exist_ok=True)
 L = 'ABCD'
 def pa(rows, src):
@@ -55,6 +55,24 @@ for b in bank: parts.setdefault(f"{b['src']}-{b['part']}".lower(), []).append(b)
 for k, v in parts.items():
     with open(f'{OUT}/q-{k}.json', 'w') as f: f.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in v) + '\n]\n')
 json.dump([f'q-{k}.json' for k in parts], open(f'{OUT}/manifest.json', 'w'))
+
+# ---- pattern statistics (format x unit) from verified past papers + fact tables ----
+def qformat(q):
+    t = q['q']
+    if '[A]' in t or ('கூற்று' in t and 'காரணம்' in t): return 'AR'
+    if _re.search(r'[Cc]hronolog|[Aa]rrange|வரிசை', t): return 'ORDER'
+    if _re.search(r'\(a\).*\(b\)', t) and _re.search(r'— *1\.|1\. ', t): return 'MATCH'
+    if _re.search(r'\((i|1|I)\).*\((ii|2|II)\)', t) or _re.search(r'(^|\s)1\..*\s2\.', t): return 'MULTI'
+    if _re.search(r'[Ii]ncorrect|[Ww]rong|தவறான|பொருந்தா|பிழை', t): return 'WRONG'
+    return 'DIRECT'
+pat = {}
+for b in bank:
+    if not b['src'].startswith('G4-'): continue
+    f = qformat(b); y = b['src'][3:]
+    pat.setdefault(b['part'], {}).setdefault(b['unit'], {}).setdefault(f, 0)
+    pat[b['part']][b['unit']][f] += 1
+json.dump(pat, open(f'{OUT}/patterns.json','w'), ensure_ascii=False, indent=1)
+json.dump(facts.T, open(f'{OUT}/facts.json','w'), ensure_ascii=False, separators=(',',':'))
 # stats
 gsu = lambda d: dict(collections.Counter(d))
 stats = dict(

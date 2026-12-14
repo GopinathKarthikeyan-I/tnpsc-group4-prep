@@ -19,6 +19,7 @@
     <a href="#trends" data-i18n="n_tr">Trends</a>
     <a href="#practice" data-i18n="n_pr">Practice</a>
     <a href="#logic" data-i18n="n_logic">Logic</a>
+    <a href="#patterns" data-i18n="n_pat">Patterns</a>
     <a href="#mock" data-i18n="n_mock">Mock test</a>
     <a href="#revise" data-i18n="n_rev">Revision</a>
   </nav>
@@ -181,6 +182,36 @@
       <li>If you truly can't eliminate anything, shade (E) — leaving the bubble empty costs marks.</li>
       <li>Two options that say the same thing (e.g. அருளப்பன் = யோவான்) usually means the question is faulty — don't burn time.</li></ul></div>
   </div>
+</section>
+
+
+<!-- PATTERNS -->
+<section id="patterns" class="page">
+  <h1>Question patterns &amp; generator</h1>
+  <p class="lead">How TNPSC builds its questions, measured on the 400 questions verified against the official keys, and a generator that turns verified fact tables into fresh questions in the same formats.</p>
+  <div class="card"><h3>Format × unit (Group 4 2024 + 2025, Part B)</h3><div id="patTable" class="scroll"></div>
+    <p class="muted">AR = Assertion–Reason · MULTI = multi-statement · MATCH = match the following · ORDER = chronology/arrange · WRONG = find the incorrect pair · DIRECT = single fact.</p></div>
+  <div class="grid2">
+    <div class="card"><h3>The setter's templates</h3><ol>
+      <li><b>Textbook line → statement.</b> A Samacheer sentence becomes statement (i); a swapped year/name makes (ii) false.</li>
+      <li><b>Policy note → data statement.</b> TN Economic Survey / department policy notes give figures (GSDP, schemes, districts).</li>
+      <li><b>Pair tables → match / wrong pair.</b> Author–work, site–district, article–subject; one swapped pair is planted.</li>
+      <li><b>Timeline → arrange.</b> Committees, plans, ministers, schemes; first and last items are the easy anchors.</li>
+      <li><b>Cause–effect → Assertion–Reason.</b> Two true facts with or without a causal link.</li>
+      <li><b>Thirukkural.</b> Chapter counts, the meaning of a kural, its chapter name, translators.</li>
+      <li><b>Part A rules.</b> One sentence with a planted grammar error (ஒரு/ஓர், சந்தி, பால் இயைபு), marabu (ஒலி, இளமை), English→Tamil terms.</li>
+      <li><b>Passage.</b> A TN policy note or biography paragraph followed by 3 direct questions.</li></ol></div>
+    <div class="card"><h3>Generate practice questions</h3>
+      <div class="filters">
+        <label>Topic <select id="gTable"></select></label>
+        <label>Format <select id="gFmt"><option value="mix">Mixed</option><option value="direct">Direct</option><option value="match">Match the following</option><option value="wrong">Find the wrong pair</option><option value="multi">Which statements are true</option><option value="order">Chronological order</option></select></label>
+        <label>How many <select id="gN"><option>5</option><option selected>10</option><option>20</option></select></label>
+        <button class="btn" id="gGo">Generate</button>
+      </div>
+      <p class="muted">Every generated question is built from verified fact tables, so the answer is correct by construction. Press Generate again for a new set.</p>
+    </div>
+  </div>
+  <div id="gOut"></div>
 </section>
 
 <!-- MOCK -->
