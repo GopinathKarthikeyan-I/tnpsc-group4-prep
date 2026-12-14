@@ -11,7 +11,7 @@ const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- i18n (UI chrome) ---------- */
-const TA = {tag:'முந்தைய வினாத்தாள் · போக்கு · மாதிரித் தேர்வு', n_home:'முகப்பு', n_syl:'பாடத்திட்டம்', n_tr:'போக்கு ஆய்வு', n_pr:'பயிற்சி', n_mock:'மாதிரித் தேர்வு', n_rev:'மீள்பார்வை',
+const TA = {tag:'முந்தைய வினாத்தாள் · போக்கு · மாதிரித் தேர்வு', n_home:'முகப்பு', n_syl:'பாடத்திட்டம்', n_tr:'போக்கு ஆய்வு', n_pr:'பயிற்சி', n_mock:'மாதிரித் தேர்வு', n_logic:'நீக்கும் முறை', n_rev:'மீள்பார்வை',
  h1:'குரூப் 4 வெற்றி — TNPSC உண்மையில் கேட்பதைப் படியுங்கள்', lead:'விளக்கத்துடன் தீர்க்கப்பட்ட முந்தைய வினாத்தாள்கள், வினாவாரியான போக்கு ஆய்வு, OMR போலவே மதிப்பிடும் நேரக்கட்டுப்பாட்டு மாதிரித் தேர்வுகள்.',
  c1:'மாதிரித் தேர்வு தொடங்கு', c2:'போக்கைப் பார்', next:'அடுத்த தேர்வு — குரூப் 4', plan:'20 டிசம்பர் 2026-க்கு முன் 6 நாள் திட்டம்',
  s1:'பகுதி அ தமிழ் (100 வினா, 150 மதிப்பெண்) + பகுதி ஆ பொது அறிவு 75 & திறனறிவு 25 (150). ஒவ்வொரு வினாவுக்கும் 1.5; எதிர்மறை மதிப்பெண் இல்லை.',
@@ -41,7 +41,9 @@ function qHTML(q, i, opts={}){
 function reveal(card, q, chosen){
   card.querySelectorAll('.opt').forEach(b=>{ const k=b.dataset.k; b.disabled=true; if(k===q.a) b.classList.add('right'); else if(k===chosen) b.classList.add('wrong'); });
   const x=document.createElement('div'); x.className='exp';
-  x.innerHTML = (q.a? `<b>${lang==='ta'?'விடை':'Answer'}: (${q.a})</b> ` : '<b>No single valid option.</b> ') + esc(q.x||'');
+  x.innerHTML = (q.a? `<b>${lang==='ta'?'விடை':'Answer'}: (${q.a})</b> ` : '<b>No single valid option.</b> ') + esc(q.x||'')
+    + (q.e ? `<div class="elim"><b>${lang==='ta'?'தவறானவற்றை நீக்கும் முறை':'How to eliminate'}:</b> ${esc(q.e)}</div>` : '')
+    + (q.s ? `<div class="src">${lang==='ta'?'மூலம்':'Source'}: ${esc(q.s)}</div>` : '');
   card.appendChild(x);
 }
 

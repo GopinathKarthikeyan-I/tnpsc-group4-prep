@@ -1,7 +1,7 @@
 """Builds assets/data/*.json from data/src/*.py. Run: python3 data/build.py"""
 import json, sys, os, collections
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
-import pa2025, gs2025, pa2024, gs2024, fresh1, tags
+import pa2025, gs2025, pa2024, gs2024, fresh1, tags, notes_gs2025, notes_gs2024, notes_pa2025, notes_pa2024
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'data'); os.makedirs(OUT, exist_ok=True)
 L = 'ABCD'
 def pa(rows, src):
@@ -14,6 +14,12 @@ for i, r in enumerate(fresh1.GS, 1):
     bank.append(dict(id=f"F1-B{i}", src='Fresh-1', part='B', unit=r[0], q=r[1], o=r[2], qt=r[3], ot=r[4], a=r[5], x=r[6]))
 for i, r in enumerate(fresh1.PA, 1):
     bank.append(dict(id=f"F1-A{i}", src='Fresh-1', part='A', unit=r[0], q=r[1], o=r[2], a=r[3], x=r[4]))
+NOTES = {**notes_gs2025.N, **notes_gs2024.N, **notes_pa2025.N, **notes_pa2024.N}
+for b in bank:
+    if b['id'] in NOTES:
+        e, s = NOTES[b['id']]
+        if e: b['e'] = e
+        if s: b['s'] = s
 for b in bank:
     assert b['a'] in (None, *L), b['id']; assert len(b['o']) == 4, b['id']
 
