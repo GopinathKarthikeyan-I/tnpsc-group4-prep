@@ -184,3 +184,4 @@ footer{max-width:1100px;margin:0 auto;padding:20px;color:var(--muted);font-size:
 .fc.front{transform:translateZ(45px)}.fc.right{transform:rotateY(90deg) translateZ(45px);background:#f1ece2}.fc.top{transform:rotateX(90deg) translateZ(45px);background:#fbe3d9}
 .rollpad{display:flex;flex-direction:column;align-items:center;gap:4px}.rollpad button{font-size:22px;width:48px;height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;margin:0 2px}
 @media (max-width:820px){.rib{grid-template-columns:34px 1fr 100px}.g100{grid-template-columns:repeat(10,1fr)}.g100 i{width:auto;aspect-ratio:1}}
+.agrid i.half{background:linear-gradient(135deg,#6a9f4b 50%,#ece7dc 50%)}

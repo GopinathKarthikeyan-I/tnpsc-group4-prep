@@ -95,8 +95,8 @@ Object.assign(W, {
  area(el, p, onTouch){ let l=p.l||6, b=p.b||4; const tri=p.mode==='tri';
   el.innerHTML=`<div class="wtop"><label class="sl">${U('Length','நீளம்')} <b id="lv">${l}</b><input type="range" id="al" min="1" max="12" value="${l}"></label><label class="sl">${tri?U('Height','உயரம்'):U('Breadth','அகலம்')} <b id="bv2">${b}</b><input type="range" id="ab" min="1" max="8" value="${b}"></label></div><div class="agrid" id="ag"></div><div class="wnote" id="an"></div>`;
   const draw=()=>{ $('#lv').textContent=l; $('#bv2').textContent=b; const g=$('#ag'); g.style.gridTemplateColumns=`repeat(${l},22px)`;
-   g.innerHTML=Array.from({length:l*b},(_,i)=>{ const x=i%l, y=Math.floor(i/l); const inT = !tri || (x+0.5)/l <= 1-(y+0.5)/b; return `<i class="${inT?'on':''}"></i>`; }).join('');
-   $('#an').innerHTML = tri ? U(`The rectangle has ${l} × ${b} = ${l*b} squares; the triangle is <b>half</b> of it = <b>${inr(l*b/2)}</b>.`,`செவ்வகம் ${l} × ${b} = ${l*b} சதுரங்கள்; முக்கோணம் அதில் <b>பாதி</b> = <b>${inr(l*b/2)}</b>.`)
+   g.innerHTML=Array.from({length:l*b},(_,i)=>{ const x=i%l, y=Math.floor(i/l); if(!tri) return '<i class="on"></i>'; const full=(x+1)/l+(y+1)/b<=1+1e-9, none=x/l+y/b>=1-1e-9; return `<i class="${full?'on':none?'':'half'}"></i>`; }).join('');
+   $('#an').innerHTML = tri ? U(`The rectangle has ${l} × ${b} = ${l*b} squares; the triangle is <b>half</b> of it = <b>${inr(l*b/2)}</b> (the cut squares pair up into whole ones).`,`செவ்வகம் ${l} × ${b} = ${l*b} சதுரங்கள்; முக்கோணம் அதில் <b>பாதி</b> = <b>${inr(l*b/2)}</b> (வெட்டுப்பட்ட சதுரங்கள் இணைந்து முழுமையாகும்).`)
      : U(`${b} rows of ${l} squares = ${l} × ${b} = <b>${l*b}</b> square units. Perimeter (the fence) = 2(${l} + ${b}) = <b>${2*(l+b)}</b>.`,`${l} சதுரங்கள் கொண்ட ${b} வரிசைகள் = <b>${l*b}</b> சதுர அலகு. சுற்றளவு (வேலி) = 2(${l} + ${b}) = <b>${2*(l+b)}</b>.`); };
   el.querySelector('#al').oninput=e=>{ l=+e.target.value; draw(); onTouch(); }; el.querySelector('#ab').oninput=e=>{ b=+e.target.value; draw(); onTouch(); }; draw(); },
  /* difference stairs */
