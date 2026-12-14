@@ -1,7 +1,7 @@
 """Builds assets/data/*.json from data/src/*.py. Run: python3 data/build.py"""
 import json, sys, os, collections
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
-import facts, corrections, pa2025, gs2025, pa2024, gs2024, fresh1, tags, notes_gs2025, notes_gs2024, notes_pa2025, notes_pa2024
+import facts, corrections, pa2025, gs2025, pa2024, gs2024, gs2022, fresh1, tags, notes_gs2025, notes_gs2024, notes_pa2025, notes_pa2024
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'data'); os.makedirs(OUT, exist_ok=True)
 L = 'ABCD'
 def pa(rows, src):
@@ -9,12 +9,12 @@ def pa(rows, src):
 def gs(rows, src):
     return [dict(id=f"{src}-{r[0]}", src=src, part='B', unit=r[1], q=r[2], o=r[3], a=r[4], x=r[5]) for r in rows]
 bank = []
-bank += pa(pa2025.Q, 'G4-2025') + gs(gs2025.Q, 'G4-2025') + pa(pa2024.Q, 'G4-2024') + gs(gs2024.Q, 'G4-2024')
+bank += pa(pa2025.Q, 'G4-2025') + gs(gs2025.Q, 'G4-2025') + pa(pa2024.Q, 'G4-2024') + gs(gs2024.Q, 'G4-2024') + gs(gs2022.Q, 'G4-2022')
 for i, r in enumerate(fresh1.GS, 1):
     bank.append(dict(id=f"F1-B{i}", src='Fresh-1', part='B', unit=r[0], q=r[1], o=r[2], qt=r[3], ot=r[4], a=r[5], x=r[6]))
 for i, r in enumerate(fresh1.PA, 1):
     bank.append(dict(id=f"F1-A{i}", src='Fresh-1', part='A', unit=r[0], q=r[1], o=r[2], a=r[3], x=r[4]))
-NOTES = {**notes_gs2025.N, **notes_gs2024.N, **notes_pa2025.N, **notes_pa2024.N}
+NOTES = {**notes_gs2025.N, **notes_gs2024.N, **notes_pa2025.N, **notes_pa2024.N, **gs2022.N}
 for b in bank:
     if b['id'] in NOTES:
         e, s = NOTES[b['id']]
@@ -24,7 +24,7 @@ for b in bank:
 # ---- official TNPSC final keys + corrections ----
 import re as _re
 KEYS = {}
-for y in ('2025','2024'):
+for y in ('2025','2024','2022'):
     toks = open(os.path.join(os.path.dirname(__file__),'keys',f'g4_{y}.txt')).read().split('\n',1)[1].split()
     for i,t in enumerate(toks,1): KEYS[f'G4-{y}-{i}'] = t
 for b in bank:
@@ -76,8 +76,8 @@ json.dump(facts.T, open(f'{OUT}/facts.json','w'), ensure_ascii=False, separators
 # stats
 gsu = lambda d: dict(collections.Counter(d))
 stats = dict(
-  gs={'2022': gsu(tags.GS2022.values()), '2024': gsu(q[1] for q in gs2024.Q), '2025': gsu(q[1] for q in gs2025.Q)},
-  gs_n={'2022': len(tags.GS2022), '2024': 100, '2025': 100},
+  gs={'2022': gsu(q[1] for q in gs2022.Q), '2024': gsu(q[1] for q in gs2024.Q), '2025': gsu(q[1] for q in gs2025.Q)},
+  gs_n={'2022': 100, '2024': 100, '2025': 100},
   pa_mix=dict(tags.PA_MIX, **{'2025': {}}),
   pa2025=gsu(q[1] for q in pa2025.Q))
 def mix(m): return {"Grammar & usage": m.get('G',0)+m.get('W',0), "Vocabulary & idioms": m.get('V',0)+m.get('P',0),

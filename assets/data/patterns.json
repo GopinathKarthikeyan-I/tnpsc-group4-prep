@@ -39,55 +39,59 @@
  },
  "B": {
   "E": {
-   "MATCH": 2,
-   "ORDER": 3,
-   "MULTI": 8,
-   "AR": 9,
-   "DIRECT": 11
+   "MATCH": 5,
+   "ORDER": 4,
+   "MULTI": 9,
+   "AR": 10,
+   "DIRECT": 12
   },
   "T": {
-   "AR": 6,
-   "DIRECT": 20,
-   "MULTI": 11,
-   "MATCH": 4
+   "AR": 8,
+   "DIRECT": 27,
+   "MULTI": 14,
+   "MATCH": 6,
+   "ORDER": 3
   },
   "P": {
-   "MULTI": 6,
-   "DIRECT": 5,
+   "MULTI": 11,
+   "DIRECT": 11,
    "AR": 4,
    "ORDER": 3,
-   "MATCH": 1
+   "MATCH": 2,
+   "WRONG": 1
   },
   "C": {
-   "DIRECT": 10,
-   "MULTI": 2,
+   "DIRECT": 13,
+   "MULTI": 3,
    "AR": 1,
-   "MATCH": 1
+   "MATCH": 2
   },
   "H": {
    "AR": 3,
-   "MULTI": 4,
-   "MATCH": 3,
-   "DIRECT": 9,
-   "WRONG": 1
+   "MULTI": 8,
+   "MATCH": 7,
+   "DIRECT": 13,
+   "WRONG": 2,
+   "ORDER": 1
   },
   "S": {
-   "DIRECT": 7,
-   "MULTI": 3,
-   "MATCH": 3,
-   "AR": 1
+   "DIRECT": 12,
+   "MULTI": 4,
+   "MATCH": 6,
+   "AR": 1,
+   "WRONG": 1
   },
   "G": {
-   "MULTI": 3,
-   "AR": 1,
-   "MATCH": 1,
-   "DIRECT": 2
+   "MULTI": 5,
+   "AR": 2,
+   "MATCH": 2,
+   "DIRECT": 7
   },
   "A": {
-   "DIRECT": 37
+   "DIRECT": 56
   },
   "R": {
-   "DIRECT": 15
+   "DIRECT": 21
   }
  }
 }

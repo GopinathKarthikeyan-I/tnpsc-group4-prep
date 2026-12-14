@@ -75,9 +75,10 @@ const SETS = () => {
   const list = [];
   for (const y of years) {
     const yr = y.slice(3);
-    list.push({id:`${y}`, title:`Group 4 ${yr} — actual paper`, sub:'200 Q · 3 hours · full OMR scoring', qs:by(q=>q.src===y), min:180});
-    list.push({id:`${y}-a`, title:`${yr} Part A only (Tamil)`, sub:'100 Q · 90 min · checks the 60-mark gate', qs:by(q=>q.src===y&&q.part==='A'), min:90});
-    list.push({id:`${y}-b`, title:`${yr} Part B only (GS + Aptitude)`, sub:'100 Q · 90 min', qs:by(q=>q.src===y&&q.part==='B'), min:90});
+    const qa = by(q=>q.src===y&&q.part==='A'), qb = by(q=>q.src===y&&q.part==='B');
+    if (qa.length && qb.length) list.push({id:`${y}`, title:`Group 4 ${yr} — actual paper`, sub:'200 Q · 3 hours · full OMR scoring', qs:by(q=>q.src===y), min:180});
+    if (qa.length) list.push({id:`${y}-a`, title:`${yr} Part A only (Tamil)`, sub:'100 Q · 90 min · checks the 60-mark gate', qs:qa, min:90});
+    if (qb.length) list.push({id:`${y}-b`, title:`${yr} Part B only (GS + Aptitude)`, sub:'100 Q · 90 min', qs:qb, min:90});
   }
   const f1 = by(q=>q.src==='Fresh-1');
   list.push({id:'fresh1', title:'Fresh Set 1 — predicted topics', sub:`${f1.length} new Q · bilingual GS`, qs:f1, min:Math.round(f1.length*0.9)});

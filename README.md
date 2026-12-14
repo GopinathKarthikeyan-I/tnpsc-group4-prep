@@ -25,11 +25,11 @@ Free, open study kit for **TNPSC Group 4** (also useful for Group 3, which uses 
 | Fresh Set 1 | ✅ 91 new questions (51 GS bilingual, 40 Tamil) on predicted topics |
 | Group 4 2024 Part A + Part B | ✅ all 200 answered, **verified against TNPSC final key** (196/200 matched; 4 corrected) |
 | Elimination logic + source | ✅ on all 400 past-paper questions, plus a Logic page |
-| Group 4 2022 | ✅ tagged for trend analysis · ⏳ answers next |
+| Group 4 2022 | ✅ Part B (GS) solved with official key, explanations & elimination notes · ⏳ Part A (Tamil) next |
 | Patterns page + question generator | ✅ format × unit stats, setter templates, fact-table generator |
 | PDF study assistant | ✅ upload a PDF → summarise, ask, generate questions (free, your own Gemini key) |
 | Books page | ✅ official textbook & TNPSC links, book-to-unit map |
-| Group 4 2019, 2022, Group 3 papers | ⏳ to be added (official keys already saved for 2019 & 2022) |
+| Group 4 2019 paper | ⏳ to be added (official key saved) · Group 3 skipped for now |
 
 ## Repo layout
 ```
