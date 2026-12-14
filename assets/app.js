@@ -68,14 +68,19 @@ function bars(el, series, cats, label){
 /* ---------- mock engine ---------- */
 const SETS = () => {
   const by = f => BANK.filter(f);
-  return [
-    {id:'g4-2025', title:'Group 4 2025 — actual paper', sub:'200 Q · 3 hours · full OMR scoring', qs:by(q=>q.src==='G4-2025'), min:180},
-    {id:'g4-2025-a', title:'2025 Part A only (Tamil)', sub:'100 Q · 90 min · checks the 60-mark gate', qs:by(q=>q.src==='G4-2025'&&q.part==='A'), min:90},
-    {id:'g4-2025-b', title:'2025 Part B only (GS + Aptitude)', sub:'100 Q · 90 min', qs:by(q=>q.src==='G4-2025'&&q.part==='B'), min:90},
-    {id:'fresh1', title:'Fresh Set 1 — predicted topics', sub:`${by(q=>q.src==='Fresh-1').length} new Q · bilingual GS`, qs:by(q=>q.src==='Fresh-1'), min:Math.round(by(q=>q.src==='Fresh-1').length*0.9)},
-    {id:'mix50', title:'Quick mix — 50 random', sub:'50 Q · 45 min · from the full bank', qs:null, n:50, min:45},
-    {id:'apt', title:'Aptitude & Reasoning sprint', sub:'All aptitude/reasoning Q · 1 min each', qs:by(q=>q.part==='B'&&(q.unit==='A'||q.unit==='R')&&q.a), min:null},
-  ];
+  const years = [...new Set(BANK.map(q=>q.src).filter(s=>/^G4-\d{4}$/.test(s)))].sort().reverse();
+  const list = [];
+  for (const y of years) {
+    const yr = y.slice(3);
+    list.push({id:`${y}`, title:`Group 4 ${yr} — actual paper`, sub:'200 Q · 3 hours · full OMR scoring', qs:by(q=>q.src===y), min:180});
+    list.push({id:`${y}-a`, title:`${yr} Part A only (Tamil)`, sub:'100 Q · 90 min · checks the 60-mark gate', qs:by(q=>q.src===y&&q.part==='A'), min:90});
+    list.push({id:`${y}-b`, title:`${yr} Part B only (GS + Aptitude)`, sub:'100 Q · 90 min', qs:by(q=>q.src===y&&q.part==='B'), min:90});
+  }
+  const f1 = by(q=>q.src==='Fresh-1');
+  list.push({id:'fresh1', title:'Fresh Set 1 — predicted topics', sub:`${f1.length} new Q · bilingual GS`, qs:f1, min:Math.round(f1.length*0.9)});
+  list.push({id:'mix100', title:'Mixed mock — 100 random', sub:'50 Part A + 50 Part B from all years · 90 min', qs:null, mix:true, min:90});
+  list.push({id:'apt', title:'Aptitude & Reasoning sprint', sub:'All aptitude/reasoning Q · 1 min each', qs:by(q=>q.part==='B'&&(q.unit==='A'||q.unit==='R')&&q.a), min:null});
+  return list;
 };
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a; };
 let M=null;
@@ -85,7 +90,7 @@ function renderSetup(){
   const h=store.get('history',[]); $('#hist').innerHTML = h.length? '<table class="t">'+h.slice(-10).reverse().map(r=>`<tr><td>${esc(r.when)} · ${esc(r.title)}</td><td>${r.score}/${r.max} (${r.pct}%)</td></tr>`).join('')+'</table>' : 'No attempts yet.';
 }
 function startMock(id){
-  const s=SETS().find(x=>x.id===id); let qs = s.qs || shuffle(BANK.filter(q=>q.a)).slice(0,s.n);
+  const s=SETS().find(x=>x.id===id); let qs = s.qs || [...shuffle(BANK.filter(q=>q.a&&q.part==='A')).slice(0,50), ...shuffle(BANK.filter(q=>q.a&&q.part==='B')).slice(0,50)];
   qs = qs.filter(q=>q.a); const min = s.min || qs.length;
   M={s, qs, ans:{}, i:0, end:Date.now()+min*60e3};
   $('#mockSetup').hidden=true; $('#mockResult').hidden=true; $('#mockRun').hidden=false; $('#mTitle').textContent=s.title;
@@ -124,7 +129,7 @@ function finish(){
 }
 
 /* ---------- boot ---------- */
-Promise.all([fetch('assets/data/bank.json').then(r=>r.json()), fetch('assets/data/stats.json').then(r=>r.json())]).then(([b,s])=>{
+fetch('assets/data/manifest.json').then(r=>r.json()).then(m=>Promise.all([Promise.all(m.map(f=>fetch('assets/data/'+f).then(r=>r.json()))).then(x=>x.flat()), fetch('assets/data/stats.json').then(r=>r.json())])).then(([b,s])=>{
   BANK=b; STATS=s;
   const srcs=[...new Set(b.map(q=>q.src))]; $('#fSrc').innerHTML='<option value="">All sources</option>'+srcs.map(x=>`<option>${x}</option>`).join('');
   fillUnits(); renderPractice(); renderSetup();
