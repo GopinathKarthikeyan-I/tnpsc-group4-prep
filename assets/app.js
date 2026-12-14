@@ -11,7 +11,7 @@ const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- i18n (UI chrome) ---------- */
-const TA = {tag:'முந்தைய வினாத்தாள் · போக்கு · மாதிரித் தேர்வு', n_home:'முகப்பு', n_syl:'பாடத்திட்டம்', n_tr:'போக்கு ஆய்வு', n_pr:'பயிற்சி', n_mock:'மாதிரித் தேர்வு', n_logic:'நீக்கும் முறை', n_pat:'வினா அமைப்பு', n_pdf:'PDF கற்றல்', n_books:'நூல்கள்', n_rev:'மீள்பார்வை',
+const TA = {tag:'முந்தைய வினாத்தாள் · போக்கு · மாதிரித் தேர்வு', n_home:'முகப்பு', n_syl:'பாடத்திட்டம்', n_tr:'போக்கு ஆய்வு', n_pr:'பயிற்சி', n_mock:'மாதிரித் தேர்வு', n_logic:'நீக்கும் முறை', n_apt:'திறனறிவு வழிகாட்டி', n_pat:'வினா அமைப்பு', n_pdf:'PDF கற்றல்', n_books:'நூல்கள்', n_rev:'மீள்பார்வை',
  h1:'குரூப் 4 வெற்றி — TNPSC உண்மையில் கேட்பதைப் படியுங்கள்', lead:'விளக்கத்துடன் தீர்க்கப்பட்ட முந்தைய வினாத்தாள்கள், வினாவாரியான போக்கு ஆய்வு, OMR போலவே மதிப்பிடும் நேரக்கட்டுப்பாட்டு மாதிரித் தேர்வுகள்.',
  c1:'மாதிரித் தேர்வு தொடங்கு', c2:'போக்கைப் பார்', next:'அடுத்த தேர்வு — குரூப் 4', plan:'20 டிசம்பர் 2026-க்கு முன் 6 நாள் திட்டம்',
  s1:'பகுதி அ தமிழ் (100 வினா, 150 மதிப்பெண்) + பகுதி ஆ பொது அறிவு 75 & திறனறிவு 25 (150). ஒவ்வொரு வினாவுக்கும் 1.5; எதிர்மறை மதிப்பெண் இல்லை.',
@@ -19,7 +19,7 @@ const TA = {tag:'முந்தைய வினாத்தாள் · போ�
  s3h:'எப்போதும் (E) நிரப்புக', s3:'ஒவ்வொரு வினாவிலும் (E) "விடை தெரியவில்லை". விடாமல் நிரப்பாவிட்டால் மதிப்பெண் குறைக்கப்படும்.'};
 let lang = store.get('lang','en'); const EN = {};
 $$('[data-i18n]').forEach(e => EN[e.dataset.i18n] = e.innerHTML);
-function applyLang(){ $$('[data-i18n]').forEach(e => { const k=e.dataset.i18n; e.innerHTML = (lang==='ta' && TA[k]) ? TA[k] : EN[k]; }); $('#lang').textContent = lang==='ta' ? 'English' : 'தமிழ்'; document.documentElement.lang = lang; if (BANK.length) renderPractice(true); if (M) showQ(); }
+function applyLang(){ $$('[data-i18n]').forEach(e => { const k=e.dataset.i18n; e.innerHTML = (lang==='ta' && TA[k]) ? TA[k] : EN[k]; }); $('#lang').textContent = lang==='ta' ? 'English' : 'தமிழ்'; document.documentElement.lang = lang; if (BANK.length) renderPractice(true); if (M) showQ(); if (window.LEARN) LEARN.refresh(); }
 $('#lang').onclick = () => { lang = lang==='ta'?'en':'ta'; store.set('lang',lang); applyLang(); };
 
 /* ---------- routing ---------- */
@@ -41,8 +41,8 @@ function qHTML(q, i, opts={}){
 function reveal(card, q, chosen){
   card.querySelectorAll('.opt').forEach(b=>{ const k=b.dataset.k; b.disabled=true; if(okSet(q).includes(k)) b.classList.add('right'); else if(k===chosen) b.classList.add('wrong'); });
   const x=document.createElement('div'); x.className='exp';
-  x.innerHTML = (q.a? `<b>${lang==='ta'?'விடை':'Answer'}: (${q.a})</b> ` : '<b>No single valid option.</b> ') + esc(q.x||'')
-    + (q.e ? `<div class="elim"><b>${lang==='ta'?'தவறானவற்றை நீக்கும் முறை':'How to eliminate'}:</b> ${esc(q.e)}</div>` : '')
+  x.innerHTML = (q.a? `<b>${lang==='ta'?'விடை':'Answer'}: (${q.a})</b> ` : '<b>No single valid option.</b> ') + esc((lang==='ta'&&q.xt)||q.x||'')
+    + (q.e ? `<div class="elim"><b>${lang==='ta'?'தவறானவற்றை நீக்கும் முறை':'How to eliminate'}:</b> ${esc((lang==='ta'&&q.et)||q.e)}</div>` : '')
     + (q.k ? `<div class="kbadge">${q.k==='official'?'✔ Verified with TNPSC final answer key':q.k==='all'?'✔ TNPSC awarded marks for all options (faulty question)':'✔ TNPSC accepted: '+q.k.slice(6).replace(/\//g,' or ')}</div>` : '')
     + (q.s ? `<div class="src">${lang==='ta'?'மூலம்':'Source'}: ${esc(q.s)}</div>` : '');
   card.appendChild(x);
@@ -83,7 +83,7 @@ const SETS = () => {
   const f1 = by(q=>q.src==='Fresh-1');
   list.push({id:'fresh1', title:'Fresh Set 1 — predicted topics', sub:`${f1.length} new Q · bilingual GS`, qs:f1, min:Math.round(f1.length*0.9)});
   list.push({id:'mix100', title:'Mixed mock — 100 random', sub:'50 Part A + 50 Part B from all years · 90 min', qs:null, mix:true, min:90});
-  list.push({id:'apt', title:'Aptitude & Reasoning sprint', sub:'All aptitude/reasoning Q · 1 min each', qs:by(q=>q.part==='B'&&(q.unit==='A'||q.unit==='R')&&q.a), min:null});
+  list.push({id:'apt', title:'Aptitude & Reasoning sprint', sub:'25 random aptitude/reasoning Q (past papers + Aptitude Guide) · 25 min', qs:shuffle(by(q=>q.part==='B'&&(q.unit==='A'||q.unit==='R')&&q.a)).slice(0,25), min:25});
   return list;
 };
 const okSet = q => q.k==='all' ? ['A','B','C','D'] : (q.k&&q.k.startsWith('multi:') ? q.k.slice(6).split('/') : [q.a]);
@@ -260,7 +260,8 @@ fetch('assets/data/manifest.json').then(r=>r.json()).then(m=>Promise.all([Promis
   bars($('#gsChart'), s.gs, ['T','E','P','H','S','G','C','A','R'], c=>unitName('B',c));
   const cats=[...new Set(Object.values(s.pa_mix).flatMap(o=>Object.keys(o)))];
   bars($('#paChart'), s.pa_mix, cats, c=>c);
-  applyLang();
+  applyLang(); document.dispatchEvent(new Event('bankready'));
 }).catch(e=>{ $('#plist').innerHTML='<p class="card">Could not load questions: '+esc(e)+'</p>'; });
 route();
+window.APP = { $, $$, esc, qHTML, reveal, isRight, store, shuffle, get lang(){return lang}, get BANK(){return BANK} };
 })();

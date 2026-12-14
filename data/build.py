@@ -54,7 +54,23 @@ parts = collections.OrderedDict()
 for b in bank: parts.setdefault(f"{b['src']}-{b['part']}".lower(), []).append(b)
 for k, v in parts.items():
     with open(f'{OUT}/q-{k}.json', 'w') as f: f.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in v) + '\n]\n')
-json.dump([f'q-{k}.json' for k in parts], open(f'{OUT}/manifest.json', 'w'))
+# ---- Aptitude Guide: bilingual topic pages + 200 generated, computed practice questions ----
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src', 'learn'))
+import importlib
+LT = ['t1_basics', 't2_sici', 't3_ratio', 't4_hcf', 't5_work', 't6_mens', 't7_series', 't8_dice']
+os.makedirs(f'{OUT}/learn', exist_ok=True); idx = []; guide = []
+ids = {b['id'] for b in bank}
+for m in LT:
+    mod = importlib.import_module(m); t = mod.TOPIC; qs = mod.questions()
+    for pid in t['past']: assert pid in ids, (m, pid)
+    for q in qs: assert q['a'] in L and len(q['o']) == 4
+    guide += qs
+    json.dump(t, open(f"{OUT}/learn/{t['id']}.json", 'w'), ensure_ascii=False, separators=(',', ':'))
+    idx.append(dict(id=t['id'], icon=t['icon'], title=t['title'], tag=t['tag'], nq=len(qs)))
+json.dump(idx, open(f'{OUT}/learn/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+with open(f'{OUT}/q-guide.json', 'w') as f: f.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in guide) + '\n]\n')
+print('Aptitude Guide:', len(guide), 'questions;', collections.Counter(q['tp'] for q in guide))
+json.dump([f'q-{k}.json' for k in parts] + ['q-guide.json'], open(f'{OUT}/manifest.json', 'w'))
 
 # ---- pattern statistics (format x unit) from verified past papers + fact tables ----
 def qformat(q):

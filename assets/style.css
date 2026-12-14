@@ -57,3 +57,61 @@ footer{max-width:1100px;margin:0 auto;padding:20px;color:var(--muted);font-size:
 .src{margin-top:6px;font-size:13px;color:var(--muted)}
 .rules h3{margin-top:4px}.rules li{margin-bottom:6px}.rules code{background:#f2efe8;padding:0 5px;border-radius:4px}
 .kbadge{margin-top:6px;font-size:13px;color:var(--ok);font-weight:600}
+/* ---------- Aptitude guide ---------- */
+.lhero{display:grid;grid-template-columns:1.7fr 1fr;gap:20px;align-items:center}
+.xpcard{text-align:center;background:linear-gradient(135deg,#fff,#fbf1ee)}
+.kili{display:flex;gap:12px;align-items:flex-start;margin:14px 0}
+.kili .bird{font-size:38px;line-height:1;animation:bob 2.4s ease-in-out infinite}
+.kili .bubble{position:relative;background:#eef7f1;border:1px solid #cfe7d8;border-radius:14px;padding:10px 14px;flex:1}
+.kili .bubble:before{content:"";position:absolute;left:-8px;top:14px;border:8px solid transparent;border-left:0;border-right-color:#cfe7d8}
+.kili.party .bird{animation:spin 1s ease-in-out 2}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) rotate(-4deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tcard{text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s;margin:0}
+.tcard:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.ticon{font-size:34px}.tnum{font-size:12px;color:var(--brand);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tfoot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.stars{color:#e0a100;letter-spacing:2px}
+.thead{display:flex;gap:14px;align-items:center}.thead .ticon{font-size:46px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 16px;position:sticky;top:62px;background:var(--bg);padding:6px 0;z-index:4}
+.tabs a{padding:7px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
+.tabs a.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.lsec h2{margin-top:0;font-size:21px}.lsec .eg{background:#f7f5f0;border-radius:10px;padding:10px 14px;margin:8px 0}
+.lsec .tip{border-left:4px solid #e0a100;background:#fff9e8;padding:8px 12px;border-radius:6px;margin:8px 0}
+.ftab{width:100%;border-collapse:collapse}.ftab td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+.fx{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--brand2);white-space:nowrap}
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.way{background:#f7f5f0;border-radius:12px;padding:12px 14px;font-size:15px}.way h3{font-size:15px;color:var(--brand2)}
+.way p{margin:4px 0}.qno{font-size:13px;font-weight:700;color:var(--muted)}
+.ans{font-size:16px}.steps li{margin-bottom:6px}
+.btn.sm{padding:6px 12px;font-size:14px}
+.nexttopic{text-align:right;margin-top:20px}
+.qbar{height:8px;background:#f2efe8;border-radius:6px;overflow:hidden;margin-bottom:6px}#qfill{height:100%;background:var(--brand);transition:width .3s}
+.praise{margin:10px 0;font-weight:700;font-size:17px;animation:pop .35s}.praise.ok{color:var(--ok)}.praise.no{color:var(--brand2)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.result{text-align:center}.bigstars{font-size:52px;color:#e0a100;letter-spacing:6px;animation:pop .5s}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2.2s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.cheat li{margin-bottom:6px}
+.toy h2{margin-top:0}.sl{display:block;margin:10px 0;font-weight:600}.sl input[type=range]{width:100%}
+.sl input[type=number],.row3 input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;width:120px;margin-left:6px}
+.row3{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0}.wide{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.t.mini{max-width:520px;margin:10px 0}.t.mini td:last-child{text-align:right}
+.bars2 .brow{display:grid;grid-template-columns:60px 1fr;gap:8px;align-items:center;margin:4px 0;font-size:13px}
+.bars2 .b{height:14px;border-radius:4px;color:#fff;font-size:10px;padding-left:4px;margin:2px 0}.b.si{background:#c9b8a6}.b.ci{background:var(--brand)}
+.share{margin:10px 0}.share div{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.share i,.wall i{display:inline-block;width:14px;height:14px;border-radius:50%}
+.wall .day{display:grid;grid-template-columns:60px 1fr;gap:8px;align-items:center;font-size:13px;margin:3px 0}.wall .day div{display:flex;flex-wrap:wrap;gap:2px}
+.wall i{border-radius:2px;width:12px;height:10px}.wall i.a{background:#d9825f}.wall i.b{background:#3b82a0}
+.venn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.venn>div{background:#f7f5f0;border-radius:12px;padding:10px;min-height:70px}.venn .mid{background:#eef7f1}
+.chip{display:inline-block;padding:2px 10px;border-radius:12px;margin:3px;font-weight:700;color:#fff}.chip.a{background:#d9825f}.chip.b{background:#3b82a0}.chip.c{background:var(--ok)}
+.shapes{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.shapes .pill.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.game{text-align:center}.gtop{display:flex;justify-content:space-around;font-size:18px;margin:8px 0}.gq{font-size:36px;font-weight:700;margin:12px 0;min-height:50px}
+.gopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin:0 auto 12px}.gopts .opt{text-align:center;font-size:20px}
+.dice{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}.net{display:grid;gap:3px}
+.face{width:54px;height:54px;border:2px solid var(--ink);border-radius:8px;background:#fff;font:700 22px Inter,sans-serif;cursor:pointer}
+.face.sel{background:#fbe3d9;border-color:var(--brand)}.face.opp{background:#d7f0e1;border-color:var(--ok);animation:pop .4s}
+@media (max-width:820px){.lhero,.wgrid,.dice{grid-template-columns:1fr}.tgrid{grid-template-columns:1fr 1fr}.venn{grid-template-columns:1fr}.tabs{top:104px}}
+@media print{.top,.tabs,footer,.nexttopic,.btn{display:none}.page{display:none}.page.on{display:block}}
+.sl input[type=range]{accent-color:var(--brand)}
