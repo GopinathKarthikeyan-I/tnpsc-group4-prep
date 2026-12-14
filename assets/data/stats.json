@@ -13,14 +13,14 @@
   },
   "2024": {
    "S": 9,
-   "P": 9,
-   "C": 8,
-   "E": 11,
-   "H": 10,
-   "G": 5,
-   "T": 12,
-   "A": 16,
-   "R": 6
+   "P": 8,
+   "C": 9,
+   "E": 14,
+   "H": 12,
+   "G": 4,
+   "T": 17,
+   "A": 20,
+   "R": 7
   },
   "2025": {
    "E": 19,
@@ -36,7 +36,7 @@
  },
  "gs_n": {
   "2022": 77,
-  "2024": 86,
+  "2024": 100,
   "2025": 100
  },
  "pa_mix": {
@@ -47,10 +47,10 @@
    "Literature & scholars": 60
   },
   "2024": {
-   "Grammar & usage": 27,
-   "Vocabulary & idioms": 11,
-   "Technical terms & comprehension": 2,
-   "Literature & scholars": 60
+   "Grammar & usage": 29,
+   "Vocabulary & idioms": 14,
+   "Technical terms & comprehension": 1,
+   "Literature & scholars": 56
   },
   "2025": {
    "Grammar & usage": 32,
