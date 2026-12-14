@@ -11,7 +11,7 @@ const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- i18n (UI chrome) ---------- */
-const TA = {tag:'முந்தைய வினாத்தாள் · போக்கு · மாதிரித் தேர்வு', n_home:'முகப்பு', n_syl:'பாடத்திட்டம்', n_tr:'போக்கு ஆய்வு', n_pr:'பயிற்சி', n_mock:'மாதிரித் தேர்வு', n_logic:'நீக்கும் முறை', n_pat:'வினா அமைப்பு', n_rev:'மீள்பார்வை',
+const TA = {tag:'முந்தைய வினாத்தாள் · போக்கு · மாதிரித் தேர்வு', n_home:'முகப்பு', n_syl:'பாடத்திட்டம்', n_tr:'போக்கு ஆய்வு', n_pr:'பயிற்சி', n_mock:'மாதிரித் தேர்வு', n_logic:'நீக்கும் முறை', n_pat:'வினா அமைப்பு', n_pdf:'PDF கற்றல்', n_rev:'மீள்பார்வை',
  h1:'குரூப் 4 வெற்றி — TNPSC உண்மையில் கேட்பதைப் படியுங்கள்', lead:'விளக்கத்துடன் தீர்க்கப்பட்ட முந்தைய வினாத்தாள்கள், வினாவாரியான போக்கு ஆய்வு, OMR போலவே மதிப்பிடும் நேரக்கட்டுப்பாட்டு மாதிரித் தேர்வுகள்.',
  c1:'மாதிரித் தேர்வு தொடங்கு', c2:'போக்கைப் பார்', next:'அடுத்த தேர்வு — குரூப் 4', plan:'20 டிசம்பர் 2026-க்கு முன் 6 நாள் திட்டம்',
  s1:'பகுதி அ தமிழ் (100 வினா, 150 மதிப்பெண்) + பகுதி ஆ பொது அறிவு 75 & திறனறிவு 25 (150). ஒவ்வொரு வினாவுக்கும் 1.5; எதிர்மறை மதிப்பெண் இல்லை.',
@@ -182,6 +182,73 @@ function renderPatterns(){
   $('#gGo').onclick=generate;
 }
 Promise.all([fetch('assets/data/facts.json').then(r=>r.json()), fetch('assets/data/patterns.json').then(r=>r.json())]).then(([f,p])=>{ FACTS=f; PAT=p; renderPatterns(); }).catch(()=>{});
+
+
+/* ---------- PDF study assistant (pdf.js + Gemini, user's own key) ---------- */
+const PDF = {file:null, b64:null, pages:[], lib:null};
+const out = html => { $('#pdfOut').innerHTML = html; };
+const busy = msg => out(`<div class="card"><p>⏳ ${esc(msg)}</p></div>`);
+try{ const k=localStorage.getItem('gemKey'); if(k){ $('#gemKey').value=k; $('#gemRemember').checked=true; } }catch(e){}
+function keySave(){ try{ if($('#gemRemember').checked) localStorage.setItem('gemKey',$('#gemKey').value.trim()); else localStorage.removeItem('gemKey'); }catch(e){} }
+$('#gemRemember').onchange=keySave;
+async function loadPdfJs(){
+  if(PDF.lib) return PDF.lib;
+  await new Promise((ok,bad)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload=ok; s.onerror=bad; document.head.appendChild(s); });
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  return PDF.lib=window.pdfjsLib;
+}
+$('#pdfFile').onchange = async e => {
+  const f=e.target.files[0]; if(!f) return;
+  if(f.size>18*1024*1024){ $('#pdfInfo').textContent='File is larger than 18 MB — please split it.'; return; }
+  PDF.file=f; $('#pdfInfo').textContent=`Reading ${f.name}…`;
+  const buf=await f.arrayBuffer(); const bytes=new Uint8Array(buf);
+  let bin=''; for(let i=0;i<bytes.length;i+=0x8000) bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000)); PDF.b64=btoa(bin);
+  try{ const lib=await loadPdfJs(); const doc=await lib.getDocument({data:bytes.slice()}).promise; PDF.pages=[];
+    for(let p=1;p<=doc.numPages;p++){ const tc=await (await doc.getPage(p)).getTextContent(); PDF.pages.push(tc.items.map(i=>i.str).join(' ')); }
+    const chars=PDF.pages.join('').trim().length;
+    $('#pdfInfo').textContent=`${f.name}: ${doc.numPages} pages, ${chars ? chars.toLocaleString()+' characters of text' : 'scanned (no text layer) — search won\'t work, but Gemini can read the scan'}.`;
+  }catch(err){ PDF.pages=[]; $('#pdfInfo').textContent=`${f.name} loaded (text preview unavailable; Gemini can still read it).`; }
+};
+async function gemini(prompt, json){
+  const key=$('#gemKey').value.trim(); if(!key) throw new Error('Paste your free Gemini API key first (step 2).');
+  if(!PDF.b64) throw new Error('Upload a PDF first (step 1).');
+  keySave();
+  const body={contents:[{parts:[{inline_data:{mime_type:'application/pdf',data:PDF.b64}},{text:prompt}]}]};
+  if(json) body.generationConfig={response_mime_type:'application/json'};
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent($('#gemModel').value)}:generateContent?key=${encodeURIComponent(key)}`,
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json(); if(!r.ok) throw new Error(d.error?.message || ('HTTP '+r.status));
+  return (d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+}
+const mdLite = s => esc(s).replace(/^### (.*)$/gm,'<h4>$1</h4>').replace(/^## (.*)$/gm,'<h3>$1</h3>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^[-*] (.*)$/gm,'• $1').replace(/\n/g,'<br>');
+const pdfLang = () => $('#pdfLang').value;
+async function run(label, fn){ try{ busy(label); await fn(); }catch(e){ out(`<div class="card warn"><b>Couldn't finish:</b> ${esc(e.message)}</div>`); } }
+$('#pdfSum').onclick=()=>run('Summarising…', async()=>{
+  const t=await gemini(`You are a TNPSC Group 4 tutor. Summarise this PDF in ${pdfLang()} for exam revision: a short overview, then key points as bullets, then important names, dates, numbers and terms likely to be asked. Do not invent facts that are not in the PDF.`);
+  out(`<div class="card"><h3>Summary</h3>${mdLite(t)}</div>`); });
+$('#pdfAskBtn').onclick=()=>run('Thinking…', async()=>{
+  const q=$('#pdfAsk').value.trim(); if(!q) throw new Error('Type a question first.');
+  const t=await gemini(`Answer in ${pdfLang()} using only this PDF. If the PDF does not contain the answer, say so clearly. Mention the page number where you found it.\n\nQuestion: ${q}`);
+  out(`<div class="card"><h3>${esc(q)}</h3>${mdLite(t)}</div>`); });
+$('#pdfQs').onclick=()=>run('Writing questions…', async()=>{
+  const n=+$('#pdfQn').value;
+  const t=await gemini(`Create ${n} TNPSC Group 4 style multiple-choice questions in ${pdfLang()} strictly from this PDF. Mix formats like the real exam: direct, multi-statement ("Which of the following are true: (i)… (ii)… (iii)…"), match-the-following (options as codes like "2 1 4 3"), Assertion–Reason and chronology. Exactly 4 options each, one correct. Return JSON array: [{"q":"question","o":["A","B","C","D"],"a":"A|B|C|D","x":"why correct (cite page)","e":"how to eliminate the wrong options"}]`, true);
+  let qs; try{ qs=JSON.parse(t); }catch(e){ throw new Error('The model did not return valid questions — try again.'); }
+  qs=qs.filter(q=>q && q.q && Array.isArray(q.o) && q.o.length===4 && 'ABCD'.includes(q.a));
+  $('#pdfOut').innerHTML=`<div class="card"><h3>${qs.length} questions from ${esc(PDF.file.name)}</h3><p class="muted">AI-generated from your PDF — check doubtful answers against the page cited.</p></div>`;
+  qs.forEach((q,i)=>{ q.src='Your PDF'; q.part='–'; q.unit=''; const c=document.createElement('div'); c.className='card qcard'; c.innerHTML=qHTML(q,i+1);
+    c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>reveal(c,q,b.dataset.k)); $('#pdfOut').appendChild(c); }); });
+$('#pdfSearchBtn').onclick=()=>{
+  const w=$('#pdfSearch').value.trim().toLowerCase(); if(!w) return;
+  if(!PDF.pages.length) return out('<div class="card warn">No text layer to search (scanned PDF) — use the Gemini options instead.</div>');
+  const hits=[]; PDF.pages.forEach((t,i)=>{ const L=t.toLowerCase(); let k=L.indexOf(w); while(k>=0 && hits.length<50){ hits.push(`<li><b>Page ${i+1}:</b> …${esc(t.slice(Math.max(0,k-80),k+w.length+80))}…</li>`); k=L.indexOf(w,k+w.length); } });
+  out(`<div class="card"><h3>${hits.length} match(es) for "${esc(w)}"</h3><ul>${hits.join('')}</ul></div>`);
+};
+$('#gemModels').onclick=async()=>{ const key=$('#gemKey').value.trim(); if(!key) return out('<div class="card warn">Paste your key first.</div>');
+  try{ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}&pageSize=200`); const d=await r.json(); if(!r.ok) throw new Error(d.error?.message||r.status);
+    const ms=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/','')).filter(n=>/gemini/.test(n));
+    if(ms.length){ const cur=$('#gemModel').value; $('#gemModel').innerHTML=ms.map(m=>`<option${m===cur?' selected':''}>${esc(m)}</option>`).join(''); out(`<div class="card"><p>Loaded ${ms.length} models. Pick a "flash" model for the free tier.</p></div>`); }
+  }catch(e){ out(`<div class="card warn">Couldn't list models: ${esc(e.message)}</div>`); } };
 
 /* ---------- boot ---------- */
 fetch('assets/data/manifest.json').then(r=>r.json()).then(m=>Promise.all([Promise.all(m.map(f=>fetch('assets/data/'+f).then(r=>r.json()))).then(x=>x.flat()), fetch('assets/data/stats.json').then(r=>r.json())])).then(([b,s])=>{

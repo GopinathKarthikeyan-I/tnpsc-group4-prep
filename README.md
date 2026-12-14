@@ -26,6 +26,8 @@ Free, open study kit for **TNPSC Group 4** (also useful for Group 3, which uses 
 | Group 4 2024 Part A + Part B | ✅ all 200 answered, **verified against TNPSC final key** (196/200 matched; 4 corrected) |
 | Elimination logic + source | ✅ on all 400 past-paper questions, plus a Logic page |
 | Group 4 2022 | ✅ tagged for trend analysis · ⏳ answers next |
+| Patterns page + question generator | ✅ format × unit stats, setter templates, fact-table generator |
+| PDF study assistant | ✅ upload a PDF → summarise, ask, generate questions (free, your own Gemini key) |
 | Group 4 2019, Group 3 papers | ⏳ to be added |
 
 ## Repo layout

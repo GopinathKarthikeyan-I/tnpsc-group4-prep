@@ -20,6 +20,7 @@
     <a href="#practice" data-i18n="n_pr">Practice</a>
     <a href="#logic" data-i18n="n_logic">Logic</a>
     <a href="#patterns" data-i18n="n_pat">Patterns</a>
+    <a href="#pdf" data-i18n="n_pdf">PDF study</a>
     <a href="#mock" data-i18n="n_mock">Mock test</a>
     <a href="#revise" data-i18n="n_rev">Revision</a>
   </nav>
@@ -212,6 +213,37 @@
     </div>
   </div>
   <div id="gOut"></div>
+</section>
+
+
+<!-- PDF STUDY -->
+<section id="pdf" class="page">
+  <h1>PDF study assistant</h1>
+  <p class="lead">Upload any study PDF (textbook chapter, notes, a scanned question paper). Ask for a summary, ask questions about it, or turn it into TNPSC-style practice questions.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>1. Your PDF</h3>
+      <input type="file" id="pdfFile" accept="application/pdf">
+      <p id="pdfInfo" class="muted">Nothing uploaded yet. Max 18 MB.</p>
+      <h3>2. Free Gemini key</h3>
+      <p class="muted">The AI runs on Google Gemini's free tier with <b>your own</b> key: get one in a minute at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Your PDF and key go directly from your browser to Google — never to this site.</p>
+      <input type="password" id="gemKey" placeholder="Paste your Gemini API key" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px">
+      <label class="muted"><input type="checkbox" id="gemRemember"> Remember the key on this device</label>
+      <div class="filters" style="margin-top:8px"><label>Model <select id="gemModel"><option>gemini-2.5-flash</option></select></label><button class="btn ghost" id="gemModels">Load my models</button></div>
+    </div>
+    <div class="card">
+      <h3>3. What do you want?</h3>
+      <div class="filters">
+        <label>Answer in <select id="pdfLang"><option value="English">English</option><option value="Tamil">தமிழ்</option><option value="both Tamil and English">Both</option></select></label>
+      </div>
+      <p><button class="btn" id="pdfSum">Summarise</button> <button class="btn" id="pdfQs">Make questions</button> <select id="pdfQn"><option>5</option><option selected>10</option><option>20</option></select></p>
+      <textarea id="pdfAsk" rows="3" placeholder="Ask anything about the PDF… e.g. 'List all dates mentioned', 'Explain unit 3 simply'" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px"></textarea>
+      <p><button class="btn" id="pdfAskBtn">Ask</button></p>
+      <h3>No key? Search inside the PDF</h3>
+      <div class="filters"><input id="pdfSearch" placeholder="word or phrase" style="font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px"><button class="btn ghost" id="pdfSearchBtn">Search</button></div>
+    </div>
+  </div>
+  <div id="pdfOut"></div>
 </section>
 
 <!-- MOCK -->
