@@ -65,9 +65,15 @@ for m in LT:
     for pid in t['past']: assert pid in ids, (m, pid)
     for q in qs: assert q['a'] in L and len(q['o']) == 4
     guide += qs
-    import lessons as _ls
-    if t['id'] in _ls.LESSONS:
-        t['lessons'] = _ls.LESSONS[t['id']]
+    import lessons as _ls, lessons2 as _ls2
+    _ALL = {**_ls.LESSONS, **_ls2.LESSONS2}
+    _UN = {'days': {'en': 'days', 'ta': 'நாள்'}, 'h': {'en': 'hours', 'ta': 'மணி'}, 'cm': {'en': 'cm', 'ta': 'செ.மீ'}, 'cm²': {'en': 'cm²', 'ta': 'செ.மீ²'},
+           'm': {'en': 'm', 'ta': 'மீ'}, 'm³': {'en': 'm³', 'ta': 'மீ³'}, 'L': {'en': 'litres', 'ta': 'லிட்டர்'}}
+    if t['id'] in _ALL:
+        t['lessons'] = _ALL[t['id']]
+        for les in t['lessons']:
+            for c in les['cards']:
+                if isinstance(c.get('unit'), str) and c['unit'] in _UN: c['unit'] = _UN[c['unit']]
         allids = ids | {q['id'] for q in guide}
         for les in t['lessons']:
             for c in les['cards']:

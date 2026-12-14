@@ -61,6 +61,62 @@ const W = {
  }
 };
 
+const gcd=(a,b)=>b?gcd(b,a%b):a, lcm=(a,b)=>a/gcd(a,b)*b;
+Object.assign(W, {
+ /* 10×10 grid: shade x% */
+ grid100(el, p, onTouch){ let v=p.pct||25; const of=p.of||100;
+  el.innerHTML=`<label class="sl">${U('Percent','சதவீதம்')} <b id="gv">${v}%</b><input type="range" id="gp" min="0" max="100" step="${p.step||5}" value="${v}"></label><div class="g100" id="gg"></div><div class="wnote" id="gt"></div>`;
+  const draw=()=>{ $('#gv').textContent=v+'%'; $('#gg').innerHTML=Array.from({length:100},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('');
+   $('#gt').innerHTML=U(`${v} out of 100 squares are shaded = <b>${v}%</b>. ${v}% of ${of} = ${v}/100 × ${of} = <b>${inr(v*of/100)}</b>`,`100 சதுரங்களில் ${v} நிழலிடப்பட்டவை = <b>${v}%</b>. ${of}-இன் ${v}% = ${v}/100 × ${of} = <b>${inr(v*of/100)}</b>`); };
+  el.querySelector('#gp').oninput=e=>{ v=+e.target.value; draw(); onTouch(); }; draw(); },
+ /* two ribbons cut into equal pieces → HCF */
+ ribbons(el, p, onTouch){ const a=p.a, b=p.b; let k=p.k||1; const mx=Math.min(a,b);
+  el.innerHTML=`<label class="sl">${U('Piece length','துண்டு நீளம்')} <b id="rv">${k}</b><input type="range" id="rk" min="1" max="${mx}" value="${k}"></label><div id="rb"></div><div class="wnote" id="rt"></div>`;
+  const bar=(len,c)=>{ const n=Math.floor(len/k), left=len-n*k; return `<div class="rib"><span>${len}</span><div class="ribbar">${Array.from({length:n},()=>`<i style="flex:${k};background:${c}"></i>`).join('')}${left?`<i class="left" style="flex:${left}"></i>`:''}</div><small>${n} ${U('pieces','துண்டு')}${left?` + ${left} ${U('left','மீதி')}`:' ✔'}</small></div>`; };
+  const draw=()=>{ $('#rv').textContent=k; $('#rb').innerHTML=bar(a,'#d9825f')+bar(b,'#3b82a0'); const ok=a%k===0&&b%k===0;
+   $('#rt').innerHTML= ok ? (k===gcd(a,b)?`<b class="pass">🎉 ${U(`${k} cuts both with nothing left — and it is the BIGGEST such length. That is the HCF of ${a} and ${b}.`,`${k} இரண்டையும் மீதியின்றி வெட்டும் — இதுவே மிகப்பெரிய நீளம். ${a}, ${b}-இன் மீ.பொ.வ = ${k}.`)}</b>`:U(`✔ ${k} works for both… can you find a bigger one?`,`✔ ${k} இரண்டுக்கும் பொருந்தும்… இன்னும் பெரியது உண்டா?`)) : U('Some ribbon is left over (grey). Try another length.','சாம்பல் நிறத்தில் மீதி உள்ளது. வேறு நீளம் முயலுங்கள்.'); };
+  el.querySelector('#rk').oninput=e=>{ k=+e.target.value; draw(); onTouch(); }; draw(); },
+ /* bells on a timeline → LCM */
+ bells(el, p, onTouch){ const bs=p.b, mx=p.max||60; let t=p.t||0; const cols=['#d9825f','#3b82a0','#6a9f4b']; const L=bs.reduce(lcm);
+  el.innerHTML=`<label class="sl">${U('Minutes passed','கடந்த நிமிடங்கள்')} <b id="bv">${t}</b><input type="range" id="bt" min="0" max="${mx}" value="${t}"></label><div class="bells" id="bl"></div><div class="wnote" id="bn"></div>`;
+  const draw=()=>{ $('#bv').textContent=t; $('#bl').innerHTML=bs.map((b,i)=>`<div class="brow2"><span>🔔 ${b} ${U('min','நிமி')}</span><div class="line">${Array.from({length:Math.floor(t/b)},(_,j)=>{ const m=(j+1)*b; const all=bs.every(x=>m%x===0); return `<i style="left:${m/mx*100}%;background:${all?'#e0a100':cols[i]}" class="${all?'all':''}" title="${m}"></i>`; }).join('')}</div></div>`).join('')
+     + `<div class="ticks">${Array.from({length:7},(_,i)=>`<span style="left:${i/6*100}%">${Math.round(mx*i/6)}</span>`).join('')}</div>`;
+   $('#bn').innerHTML = t>=L ? `<b class="pass">🔔🔔 ${U(`They ring together first at ${L} minutes — the LCM of ${bs.join(', ')}.`,`முதல் முறை ${L} நிமிடத்தில் சேர்ந்து ஒலிக்கின்றன — ${bs.join(', ')}-இன் மீ.சி.ம.`)}</b>` : U('Keep sliding — watch for a golden dot where all bells ring together.','தொடர்ந்து நகர்த்துங்கள் — எல்லா மணிகளும் சேர்ந்து ஒலிக்கும் தங்கப் புள்ளியைப் பாருங்கள்.'); };
+  el.querySelector('#bt').oninput=e=>{ t=+e.target.value; draw(); onTouch(); }; draw(); },
+ /* tank filled by two workers → work */
+ tank(el, p, onTouch){ const A=p.a, Bd=p.b, Lw=lcm(A,Bd), ra=Lw/A, rb=Lw/Bd; let d=0; const need=Math.ceil(Lw/(ra+rb));
+  el.innerHTML=`<p class="wnote">${U(`Tank = LCM(${A}, ${Bd}) = <b>${Lw}</b> buckets. A pours <b>${ra}</b>/day, B pours <b>${rb}</b>/day.`,`தொட்டி = மீ.சி.ம(${A}, ${Bd}) = <b>${Lw}</b> வாளி. A நாளுக்கு <b>${ra}</b>, B நாளுக்கு <b>${rb}</b>.`)}</p>
+   <label class="sl">${U('Days','நாட்கள்')} <b id="dv">0</b><input type="range" id="dd" min="0" max="${need}" value="0"></label><div class="tankbox"><div class="tank" id="tk"></div></div><div class="wnote" id="tn"></div>`;
+  const draw=()=>{ $('#dv').textContent=d; const fa=Math.min(ra*d,Lw), fb=Math.min(rb*d,Lw-fa);
+   $('#tk').innerHTML=`<i class="ta" style="height:${fa/Lw*100}%"></i><i class="tb" style="height:${fb/Lw*100}%"></i>`;
+   $('#tn').innerHTML = (ra+rb)*d>=Lw ? `<b class="pass">${U(`Full! ${Lw} ÷ ${ra+rb} = ${inr(Lw/(ra+rb))} days together.`,`நிரம்பியது! ${Lw} ÷ ${ra+rb} = ${inr(Lw/(ra+rb))} நாள் சேர்ந்து.`)}</b>` : U(`${(ra+rb)*d} of ${Lw} buckets.`,`${Lw}-இல் ${(ra+rb)*d} வாளி.`); };
+  el.querySelector('#dd').oninput=e=>{ d=+e.target.value; draw(); onTouch(); }; draw(); },
+ /* area as squares */
+ area(el, p, onTouch){ let l=p.l||6, b=p.b||4; const tri=p.mode==='tri';
+  el.innerHTML=`<div class="wtop"><label class="sl">${U('Length','நீளம்')} <b id="lv">${l}</b><input type="range" id="al" min="1" max="12" value="${l}"></label><label class="sl">${tri?U('Height','உயரம்'):U('Breadth','அகலம்')} <b id="bv2">${b}</b><input type="range" id="ab" min="1" max="8" value="${b}"></label></div><div class="agrid" id="ag"></div><div class="wnote" id="an"></div>`;
+  const draw=()=>{ $('#lv').textContent=l; $('#bv2').textContent=b; const g=$('#ag'); g.style.gridTemplateColumns=`repeat(${l},22px)`;
+   g.innerHTML=Array.from({length:l*b},(_,i)=>{ const x=i%l, y=Math.floor(i/l); const inT = !tri || (x+0.5)/l <= 1-(y+0.5)/b; return `<i class="${inT?'on':''}"></i>`; }).join('');
+   $('#an').innerHTML = tri ? U(`The rectangle has ${l} × ${b} = ${l*b} squares; the triangle is <b>half</b> of it = <b>${inr(l*b/2)}</b>.`,`செவ்வகம் ${l} × ${b} = ${l*b} சதுரங்கள்; முக்கோணம் அதில் <b>பாதி</b> = <b>${inr(l*b/2)}</b>.`)
+     : U(`${b} rows of ${l} squares = ${l} × ${b} = <b>${l*b}</b> square units. Perimeter (the fence) = 2(${l} + ${b}) = <b>${2*(l+b)}</b>.`,`${l} சதுரங்கள் கொண்ட ${b} வரிசைகள் = <b>${l*b}</b> சதுர அலகு. சுற்றளவு (வேலி) = 2(${l} + ${b}) = <b>${2*(l+b)}</b>.`); };
+  el.querySelector('#al').oninput=e=>{ l=+e.target.value; draw(); onTouch(); }; el.querySelector('#ab').oninput=e=>{ b=+e.target.value; draw(); onTouch(); }; draw(); },
+ /* difference stairs */
+ stairs(el, p, onTouch){ const rows=[p.seq]; let n=0; const maxRows=p.rows||2;
+  el.innerHTML=`<div id="st" class="stairs"></div><button class="btn ghost sm" id="sb">${U('Find the gaps 👇','இடைவெளிகளைக் காண் 👇')}</button>`;
+  const draw=()=>{ $('#st').innerHTML=rows.map((r,i)=>`<div class="srow" style="padding-left:${i*28}px">${r.map(x=>`<span class="${i?'d':''}">${x}</span>`).join('')}</div>`).join(''); };
+  el.querySelector('#sb').onclick=()=>{ const r=rows.at(-1); rows.push(r.slice(1).map((x,i)=>x-r[i])); n++; draw(); onTouch(); if(n>=maxRows) el.querySelector('#sb').hidden=true; }; draw(); },
+ /* 3D die you can roll */
+ cube(el, p, onTouch){ let f={...p.f}; const seen=[];
+  const roll={ right:()=>({top:f.left,right:f.top,bottom:f.right,left:f.bottom,front:f.front,back:f.back}), left:()=>({top:f.right,left:f.top,bottom:f.left,right:f.bottom,front:f.front,back:f.back}),
+    fwd:()=>({top:f.back,front:f.top,bottom:f.front,back:f.bottom,left:f.left,right:f.right}), back:()=>({top:f.front,back:f.top,bottom:f.back,front:f.bottom,left:f.left,right:f.right}) };
+  el.innerHTML=`<div class="dicewrap"><div class="scene"><div class="cube3" id="c3"><div class="fc top"></div><div class="fc front"></div><div class="fc right"></div></div></div>
+   <div class="rollpad"><button data-r="back">⬆️</button><div><button data-r="left">⬅️</button><button data-r="right">➡️</button></div><button data-r="fwd">⬇️</button></div></div>
+   <div class="wnote" id="cv"></div>`;
+  const draw=()=>{ const c=$('#c3'); c.querySelector('.top').textContent=f.top; c.querySelector('.front').textContent=f.front; c.querySelector('.right').textContent=f.right;
+   const v=[f.top,f.front,f.right].join(', '); if(!seen.includes(v)) seen.push(v);
+   $('#cv').innerHTML=U(`You can see <b>${v}</b>. Views so far: ${seen.map(s=>`(${s})`).join(' ')}`,`தெரிவது <b>${v}</b>. இதுவரை பார்த்தவை: ${seen.map(s=>`(${s})`).join(' ')}`); };
+  el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ f=roll[b.dataset.r](); const c=$('#c3'); c.classList.remove('spin'); void c.offsetWidth; c.classList.add('spin'); draw(); onTouch(); }); draw(); }
+});
+
 /* ---------- card renderer ---------- */
 function renderCard(c, box, next){
   let tries=0, ok=false;
@@ -95,7 +151,7 @@ function renderCard(c, box, next){
         if(tries>=2){ box.querySelectorAll('.copts .opt')[c.a].classList.add('right'); box.querySelectorAll('.copts .opt').forEach(x=>x.disabled=true); fb(kili(U('Here is the answer — read why, then carry on. 💪','இதோ விடை — ஏன் என்று படித்துத் தொடருங்கள். 💪'))+explain(),'no'); enable(); }
         else fb(kili(`${U('Hint','குறிப்பு')}: ${T(c.hint)||U('Look at the picture again.','படத்தை மீண்டும் பாருங்கள்.')}`),'hint'); } });
   if(c.type==='input'){ const inp=box.querySelector('#ans');
-    const check=()=>{ if(ok) return; const v=parseFloat(inp.value.replace(/[,₹\s]/g,'')); if(isNaN(v)) return; tries++;
+    const check=()=>{ if(ok) return; const raw=inp.value.replace(/[,₹]/g,'').replace(/½/g,' 1/2').replace(/⅓/g,' 1/3').replace(/¼/g,' 1/4').trim(); const mm=raw.match(/^(-?\d+(?:\.\d+)?)?\s*(?:(\d+)\/(\d+))?$/); const v = mm&&(mm[1]||mm[2]) ? (+(mm[1]||0) + (mm[2]?(+mm[2])/(+mm[3]):0)) : parseFloat(raw); if(isNaN(v)) return; tries++;
       if(Math.abs(v-c.answer) < 0.011){ ok=true; inp.classList.add('right'); fb(kili(U('Spot on! 👏','மிகச் சரி! 👏'))+explain(),'ok'); enable(); }
       else if(tries>=2){ inp.classList.add('wrong'); fb(kili(U(`The answer is <b>${inr(c.answer)}</b>.`,`விடை <b>${inr(c.answer)}</b>.`))+explain(),'no'); ok=false; enable(); }
       else { inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'),400); fb(kili(`${U('Not yet','இன்னும் இல்லை')} — ${T(c.hint)}`),'hint'); } };
