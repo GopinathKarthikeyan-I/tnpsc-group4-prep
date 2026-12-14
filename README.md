@@ -26,6 +26,16 @@ Free, open study kit for **TNPSC Group 4** (also useful for Group 3, which uses 
 | Group 4 2024, 2022 | ✅ tagged for trend analysis · ⏳ answers in next batch |
 | Group 4 2019, Group 3 papers | ⏳ to be added |
 
+## Repo layout
+```
+index.html, assets/        → GitHub Pages site (no build step needed to view)
+assets/data/bank.json      → generated question bank
+data/src/*.py              → source questions (edit these), tags for analysis
+data/build.py              → regenerates assets/data/*.json
+docs/                      → strategy, analysis notes, bulk-generation guide
+```
+Add or fix questions in `data/src/`, then run `python3 data/build.py` and commit.
+
 ## Disclaimer
 Not affiliated with TNPSC. Answers are prepared with care; verify disputed ones (⚠) against the official final answer key on tnpsc.gov.in.
 

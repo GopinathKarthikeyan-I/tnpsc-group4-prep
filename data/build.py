@@ -1,0 +1,39 @@
+"""Builds assets/data/*.json from data/src/*.py. Run: python3 data/build.py"""
+import json, sys, os, collections
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
+import pa2025, gs2025, pa2024, gs2024, fresh1, tags
+OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'data'); os.makedirs(OUT, exist_ok=True)
+L = 'ABCD'
+def pa(rows, src):
+    return [dict(id=f"{src}-{r[0]}", src=src, part='A', unit=r[1], q=r[2], o=r[3], a=r[4], x=r[5]) for r in rows]
+def gs(rows, src):
+    return [dict(id=f"{src}-{r[0]}", src=src, part='B', unit=r[1], q=r[2], o=r[3], a=r[4], x=r[5]) for r in rows]
+bank = []
+bank += pa(pa2025.Q, 'G4-2025') + gs(gs2025.Q, 'G4-2025') + pa(pa2024.Q, 'G4-2024') + gs(gs2024.Q, 'G4-2024')
+for i, r in enumerate(fresh1.GS, 1):
+    bank.append(dict(id=f"F1-B{i}", src='Fresh-1', part='B', unit=r[0], q=r[1], o=r[2], qt=r[3], ot=r[4], a=r[5], x=r[6]))
+for i, r in enumerate(fresh1.PA, 1):
+    bank.append(dict(id=f"F1-A{i}", src='Fresh-1', part='A', unit=r[0], q=r[1], o=r[2], a=r[3], x=r[4]))
+for b in bank:
+    assert b['a'] in (None, *L), b['id']; assert len(b['o']) == 4, b['id']
+
+parts = collections.OrderedDict()
+for b in bank: parts.setdefault(f"{b['src']}-{b['part']}".lower(), []).append(b)
+for k, v in parts.items():
+    with open(f'{OUT}/q-{k}.json', 'w') as f: f.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in v) + '\n]\n')
+json.dump([f'q-{k}.json' for k in parts], open(f'{OUT}/manifest.json', 'w'))
+# stats
+gsu = lambda d: dict(collections.Counter(d))
+stats = dict(
+  gs={'2022': gsu(tags.GS2022.values()), '2024': gsu(q[1] for q in gs2024.Q), '2025': gsu(q[1] for q in gs2025.Q)},
+  gs_n={'2022': len(tags.GS2022), '2024': 100, '2025': 100},
+  pa_mix=dict(tags.PA_MIX, **{'2025': {}}),
+  pa2025=gsu(q[1] for q in pa2025.Q))
+def mix(m): return {"Grammar & usage": m.get('G',0)+m.get('W',0), "Vocabulary & idioms": m.get('V',0)+m.get('P',0),
+  "Technical terms & comprehension": m.get('T',0)+m.get('R',0), "Literature & scholars": m.get('L',0)}
+stats['pa_mix']['2024'] = mix(gsu(q[1] for q in pa2024.Q))
+m = stats['pa2025']
+stats['pa_mix']['2025'] = {"Grammar & usage": m.get('G',0)+m.get('W',0), "Vocabulary & idioms": m.get('V',0)+m.get('P',0),
+  "Technical terms & comprehension": m.get('T',0)+m.get('R',0), "Literature & scholars": m.get('L',0)}
+json.dump(stats, open(f'{OUT}/stats.json', 'w'), ensure_ascii=False, indent=1)
+print(len(bank), 'questions;', collections.Counter((b['src'], b['part']) for b in bank)); print(json.dumps(stats['pa_mix']))

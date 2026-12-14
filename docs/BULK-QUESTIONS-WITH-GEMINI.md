@@ -1,6 +1,6 @@
 # Generating more questions in bulk (Gemini Gem)
 
-Use this as the Gem's instructions, then add the output as a new question file and rebuild.
+Use this as the Gem's instructions, then paste the output into a new `data/src/freshN.py` and run `python3 data/build.py`.
 
 ```
 You write TNPSC Group 4 (SSLC standard) multiple-choice questions.
