@@ -28,7 +28,8 @@ Free, open study kit for **TNPSC Group 4** (also useful for Group 3, which uses 
 | Group 4 2022 | ✅ tagged for trend analysis · ⏳ answers next |
 | Patterns page + question generator | ✅ format × unit stats, setter templates, fact-table generator |
 | PDF study assistant | ✅ upload a PDF → summarise, ask, generate questions (free, your own Gemini key) |
-| Group 4 2019, Group 3 papers | ⏳ to be added |
+| Books page | ✅ official textbook & TNPSC links, book-to-unit map |
+| Group 4 2019, 2022, Group 3 papers | ⏳ to be added (official keys already saved for 2019 & 2022) |
 
 ## Repo layout
 ```
