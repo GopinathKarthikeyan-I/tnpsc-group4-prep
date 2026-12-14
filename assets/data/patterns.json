@@ -1,37 +1,40 @@
 {
  "A": {
   "W": {
-   "WRONG": 8,
-   "ORDER": 3,
+   "WRONG": 10,
+   "ORDER": 5,
    "AR": 3,
-   "DIRECT": 7
+   "DIRECT": 11,
+   "MATCH": 1
   },
   "G": {
-   "MATCH": 2,
-   "DIRECT": 28,
+   "MATCH": 4,
+   "DIRECT": 41,
    "AR": 6,
-   "WRONG": 3,
-   "MULTI": 1
+   "WRONG": 5,
+   "MULTI": 1,
+   "ORDER": 1
   },
   "V": {
-   "DIRECT": 27,
-   "MATCH": 8,
+   "DIRECT": 34,
+   "MATCH": 9,
    "WRONG": 2
   },
   "T": {
-   "DIRECT": 11,
-   "MATCH": 4
+   "DIRECT": 12,
+   "MATCH": 5
   },
   "P": {
-   "DIRECT": 9,
+   "DIRECT": 12,
    "MATCH": 3
   },
   "L": {
-   "MULTI": 5,
-   "DIRECT": 59,
+   "MULTI": 6,
+   "DIRECT": 114,
    "AR": 2,
-   "MATCH": 3,
-   "WRONG": 1
+   "MATCH": 6,
+   "WRONG": 1,
+   "ORDER": 1
   },
   "R": {
    "DIRECT": 5
