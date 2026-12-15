@@ -122,3 +122,16 @@ stats['pa_mix']['2025'] = {"Grammar & usage": m.get('G',0)+m.get('W',0), "Vocabu
   "Technical terms & comprehension": m.get('T',0)+m.get('R',0), "Literature & scholars": m.get('L',0)}
 json.dump(stats, open(f'{OUT}/stats.json', 'w'), ensure_ascii=False, indent=1)
 print(len(bank), 'questions;', collections.Counter((b['src'], b['part']) for b in bank)); print(json.dumps(stats['pa_mix']))
+
+# ---- cache-busting: stamp each asset link in index.html with a short content hash ----
+import hashlib
+_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_ix = os.path.join(_root, 'index.html'); _h = open(_ix, encoding='utf-8').read()
+def _stamp(m):
+    path = m.group(2); full = os.path.join(_root, path)
+    if not os.path.exists(full): return m.group(0)
+    v = hashlib.md5(open(full, 'rb').read()).hexdigest()[:8]
+    return f'{m.group(1)}{path}?v={v}{m.group(3)}'
+_h2 = re.sub(r'((?:src|href)=")(assets/[^"?]+\.(?:js|css))(?:\?v=[0-9a-f]+)?(")', _stamp, _h)
+if _h2 != _h: open(_ix, 'w', encoding='utf-8').write(_h2)
+print('Asset versions stamped')
