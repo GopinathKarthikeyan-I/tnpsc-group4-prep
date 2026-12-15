@@ -84,7 +84,10 @@ for m in LT:
 json.dump(idx, open(f'{OUT}/learn/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 with open(f'{OUT}/q-guide.json', 'w') as f: f.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in guide) + '\n]\n')
 print('Aptitude Guide:', len(guide), 'questions;', collections.Counter(q['tp'] for q in guide))
-json.dump([f'q-{k}.json' for k in parts] + ['q-guide.json'], open(f'{OUT}/manifest.json', 'w'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import build_notes
+nt, nq = build_notes.run(OUT, bank)
+print('Study notes:', nt, 'topics,', nq, 'questions')
+json.dump([f'q-{k}.json' for k in parts] + ['q-guide.json', 'q-notes.json'], open(f'{OUT}/manifest.json', 'w'))
 
 # ---- pattern statistics (format x unit) from verified past papers + fact tables ----
 def qformat(q):

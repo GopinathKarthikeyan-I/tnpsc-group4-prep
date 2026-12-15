@@ -9,6 +9,8 @@ Free, open study kit for **TNPSC Group 4** (also useful for Group 3, which uses 
 |---|---|
 | Syllabus | Scheme (200 Q / 300 marks / 3 h), Part A and Part B unit-wise question counts, topic summary |
 | Trends | Unit-wise question counts for 2022, 2024, 2025 and predictions for the next paper |
+| Study notes | Zero-to-hero chapter notes from the official study material (🌱 start → 📘 learn → 🧠 remember → 🎯 exam view → 🏆 practice → 📌 recap → ✅ coverage), imported from `data/inbox/` |
+| Ask (chatbot) | 💬 on every page: searches notes, facts, past papers and the aptitude guide; with a free Gemini key it writes a short cited answer from those passages only |
 | Aptitude guide | 32 interactive step-by-step lessons across all 8 topics (story, guess, play, spot the rule, try, trap, boss question) plus 8 bilingual topic guides (number basics, SI/CI, ratio, HCF-LCM incl. polynomials, time & work, mensuration, series, dice) — concepts, 3 ways to solve, step-by-step examples, interactive toys, real TNPSC questions, star quizzes and cheat sheets, with 200 computed practice questions |
 | Practice | Every question with the answer and a short reason; filter by year, part, unit |
 | Mock test | Real 2025 paper (timed, OMR-style scoring with the Part-A 60-mark gate), Part A/B only, Fresh sets, quick 50-mix, aptitude sprint; history saved in your browser |
