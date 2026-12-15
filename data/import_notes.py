@@ -13,10 +13,12 @@ import csv, io, json, os, re, sys, zipfile, glob, datetime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 INBOX, NOTES = os.path.join(ROOT, 'inbox'), os.path.join(ROOT, 'notes')
-NAME = re.compile(r'^(?P<topic>[a-z0-9]+(?:_[a-z0-9-]+)*?)(?:_(?P<part>(?:ppdf|pdf|p)\d+-(?:pdf)?\d+))?_(?P<kind>notes\.md|facts\.csv|mcq\.jsonl|index\.md)$')
+NAME = re.compile(r'^(?P<topic>[a-z0-9]+(?:_[a-z0-9-]+)*?)(?:_(?P<part>(?:ppdf|pdf|p)\d+-(?:pdf)?\d+))?_(?P<kind>notes\.md|facts\.csv|mcq\.jsonl|pyq\.jsonl|words\.csv|kural\.csv|index\.md)$')
 FACT_TYPES = {'author', 'year', 'place', 'person', 'term', 'article', 'scheme', 'kural', 'definition', 'other'}
 KEYS = ['part', 'unit', 'q_en', 'q_ta', 'opts_en', 'opts_ta', 'answer', 'explanation', 'elimination', 'source']
 UNITS = {'A': set('GWVTRPL'), 'B': set('SGHPETCAR')}
+WORD_TYPES = {'term', 'synonym', 'antonym', 'oneletter', 'marabu', 'idiom', 'proverb', 'plural', 'sound', 'other'}
+KURAL_HEAD = ['no', 'paal', 'adhikaram_no', 'adhikaram', 'line1', 'line2', 'meaning_ta', 'meaning_en', 'keywords', 'page']
 BAD_CLUSTER = re.compile(r'(க்ப|ப்க|ம்க்|க்ந|ப்கு|்[க-ஹ]்[க-ஹ]்)')
 report = []
 
@@ -58,7 +60,29 @@ def check_facts(raw, where):
         good.append([c.strip() for c in r])
     s = io.StringIO(); csv.writer(s, lineterminator='\n').writerows(good); return s.getvalue()
 
-def check_mcq(raw, where, seen):
+def check_table(raw, where, head, row_check):
+    rows = list(csv.reader(io.StringIO(raw)))
+    if not rows or [c.strip().lower() for c in rows[0]] != head:
+        say('error', where, 'header must be: ' + ','.join(head)); return None
+    good = [head]
+    for i, r in enumerate(rows[1:], 2):
+        if not any(c.strip() for c in r): continue
+        if len(r) != len(head): say('error', where, f'line {i}: {len(r)} columns, need {len(head)} (skipped)'); continue
+        r = [c.strip() for c in r]
+        if row_check(r, i) is False: continue
+        good.append(r)
+    s = io.StringIO(); csv.writer(s, lineterminator='\n').writerows(good); return s.getvalue()
+
+def word_row(r, i, where):
+    if r[0] not in WORD_TYPES: say('warn', where, f'line {i}: unknown type "{r[0]}"')
+    if not r[1] or not r[2]: say('error', where, f'line {i}: word and answer are required (skipped)'); return False
+
+def kural_row(r, i, where):
+    if not r[0].isdigit() or not 1 <= int(r[0]) <= 1330: say('error', where, f'line {i}: kural no must be 1–1330 (skipped)'); return False
+    if not r[4] or not r[5]: say('error', where, f'line {i}: both lines of kural {r[0]} are required (skipped)'); return False
+    if r[2].isdigit() and int(r[2]) != (int(r[0]) - 1) // 10 + 1: say('warn', where, f'kural {r[0]}: adhikaram_no should be {(int(r[0]) - 1) // 10 + 1}')
+
+def check_mcq(raw, where, seen, pyq=False):
     out = []
     for i, l in enumerate(raw.splitlines(), 1):
         if not l.strip(): continue
@@ -72,8 +96,11 @@ def check_mcq(raw, where, seen):
         if q['opts_en'] and len(q['opts_en']) != 4: say('error', where, f'#{i}: opts_en must have 4 options (skipped)'); continue
         if q['answer'] not in ('A', 'B', 'C', 'D'): say('error', where, f'#{i}: answer must be A–D (skipped)'); continue
         if not (q['q_ta'] or q['q_en']): say('error', where, f'#{i}: empty question (skipped)'); continue
-        if q.get('lvl') not in (1, 2, 3): say('warn', where, f'#{i}: lvl missing')
-        if not q.get('sec'): say('warn', where, f'#{i}: sec missing')
+        if pyq:
+            if not str(q.get('year', '')).strip(): say('error', where, f'#{i}: year is required for past questions (skipped)'); continue
+        else:
+            if q.get('lvl') not in (1, 2, 3): say('warn', where, f'#{i}: lvl missing')
+            if not q.get('sec'): say('warn', where, f'#{i}: sec missing')
         bad = [o for o in opts if BAD_CLUSTER.search(str(o))]
         if bad: say('warn', where, f'#{i}: odd spelling in options {bad}')
         if len(q['elimination']) < 40: say('warn', where, f'#{i}: elimination very short')
@@ -99,7 +126,7 @@ def main():
     if not items: print('Inbox is empty.'); return 0
     seen = {}
     # existing questions, for duplicate checks
-    for f in glob.glob(os.path.join(NOTES, '*', '*_mcq.jsonl')):
+    for f in glob.glob(os.path.join(NOTES, '*', '*_mcq.jsonl')) + glob.glob(os.path.join(NOTES, '*', '*_pyq.jsonl')):
         for l in open(f, encoding='utf-8'):
             if l.strip():
                 q = json.loads(l); seen[re.sub(r'\W', '', (q['q_ta'] or q['q_en']) + str(q['opts_ta'] or q['opts_en']))] = os.path.relpath(f, NOTES)
@@ -113,17 +140,21 @@ def main():
         staged[(m['topic'], m['part'] or 'all', m['kind'])] = (text, name)
     stored = 0
     # mcq first so notes can check coverage numbers
-    order = sorted(staged, key=lambda k: {'mcq.jsonl': 0, 'facts.csv': 1, 'notes.md': 2, 'index.md': 3}[k[2]])
+    order = sorted(staged, key=lambda k: {'mcq.jsonl': 0, 'pyq.jsonl': 0, 'facts.csv': 1, 'words.csv': 1, 'kural.csv': 1, 'notes.md': 2, 'index.md': 3}[k[2]])
     nmcq = {}
     for topic, part, kind in order:
         text, name = staged[(topic, part, kind)]; d = os.path.join(NOTES, topic); os.makedirs(d, exist_ok=True)
-        if kind == 'mcq.jsonl':
-            for p in glob.glob(os.path.join(d, f'{part}_mcq.jsonl')):  # re-import replaces: drop its own questions from dup map
+        if kind in ('mcq.jsonl', 'pyq.jsonl'):
+            for p in glob.glob(os.path.join(d, f'{part}_{kind}')):  # re-import replaces: drop its own questions from dup map
                 for l in open(p, encoding='utf-8'):
                     if l.strip():
                         q = json.loads(l); seen.pop(re.sub(r'\W', '', (q['q_ta'] or q['q_en']) + str(q['opts_ta'] or q['opts_en'])), None)
+        if kind == 'mcq.jsonl':
             out = check_mcq(text, name, seen); nmcq[(topic, part)] = len(out.splitlines()) if out else 0
+        elif kind == 'pyq.jsonl': out = check_mcq(text, name, seen, pyq=True)
         elif kind == 'facts.csv': out = check_facts(text, name)
+        elif kind == 'words.csv': out = check_table(text, name, ['type', 'word', 'answer', 'detail', 'page'], lambda r, i: word_row(r, i, name))
+        elif kind == 'kural.csv': out = check_table(text, name, KURAL_HEAD, lambda r, i: kural_row(r, i, name))
         elif kind == 'notes.md':
             out = fix_md(text)
             n = nmcq.get((topic, part))

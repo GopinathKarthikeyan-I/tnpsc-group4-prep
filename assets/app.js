@@ -11,7 +11,7 @@ const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- i18n (UI chrome) ---------- */
-const TA = {tag:'முந்தைய வினாத்தாள் · போக்கு · மாதிரித் தேர்வு', n_home:'முகப்பு', n_syl:'பாடத்திட்டம்', n_tr:'போக்கு ஆய்வு', n_pr:'பயிற்சி', n_mock:'மாதிரித் தேர்வு', n_logic:'நீக்கும் முறை', n_apt:'திறனறிவு வழிகாட்டி', n_notes:'படிப்புக் குறிப்புகள்', n_pat:'வினா அமைப்பு', n_pdf:'PDF கற்றல்', n_books:'நூல்கள்', n_rev:'மீள்பார்வை',
+const TA = {tag:'முந்தைய வினாத்தாள் · போக்கு · மாதிரித் தேர்வு', n_home:'முகப்பு', n_syl:'பாடத்திட்டம்', n_tr:'போக்கு ஆய்வு', n_pr:'பயிற்சி', n_mock:'மாதிரித் தேர்வு', n_logic:'நீக்கும் முறை', n_apt:'திறனறிவு வழிகாட்டி', n_notes:'படிப்புக் குறிப்புகள்', n_kural:'திருக்குறள்', n_words:'சொல் பயிற்சி', n_pat:'வினா அமைப்பு', n_pdf:'PDF கற்றல்', n_books:'நூல்கள்', n_rev:'மீள்பார்வை',
  h1:'குரூப் 4 வெற்றி — TNPSC உண்மையில் கேட்பதைப் படியுங்கள்', lead:'விளக்கத்துடன் தீர்க்கப்பட்ட முந்தைய வினாத்தாள்கள், வினாவாரியான போக்கு ஆய்வு, OMR போலவே மதிப்பிடும் நேரக்கட்டுப்பாட்டு மாதிரித் தேர்வுகள்.',
  c1:'மாதிரித் தேர்வு தொடங்கு', c2:'போக்கைப் பார்', next:'அடுத்த தேர்வு — குரூப் 4', plan:'20 டிசம்பர் 2026-க்கு முன் 6 நாள் திட்டம்',
  s1:'பகுதி அ தமிழ் (100 வினா, 150 மதிப்பெண்) + பகுதி ஆ பொது அறிவு 75 & திறனறிவு 25 (150). ஒவ்வொரு வினாவுக்கும் 1.5; எதிர்மறை மதிப்பெண் இல்லை.',
@@ -19,7 +19,7 @@ const TA = {tag:'முந்தைய வினாத்தாள் · போ�
  s3h:'எப்போதும் (E) நிரப்புக', s3:'ஒவ்வொரு வினாவிலும் (E) "விடை தெரியவில்லை". விடாமல் நிரப்பாவிட்டால் மதிப்பெண் குறைக்கப்படும்.'};
 let lang = store.get('lang','en'); const EN = {};
 $$('[data-i18n]').forEach(e => EN[e.dataset.i18n] = e.innerHTML);
-function applyLang(){ $$('[data-i18n]').forEach(e => { const k=e.dataset.i18n; e.innerHTML = (lang==='ta' && TA[k]) ? TA[k] : EN[k]; }); $('#lang').textContent = lang==='ta' ? 'English' : 'தமிழ்'; document.documentElement.lang = lang; if (BANK.length) renderPractice(true); if (M) showQ(); if (window.LEARN) LEARN.refresh(); if (window.NOTES) NOTES.refresh(); }
+function applyLang(){ $$('[data-i18n]').forEach(e => { const k=e.dataset.i18n; e.innerHTML = (lang==='ta' && TA[k]) ? TA[k] : EN[k]; }); $('#lang').textContent = lang==='ta' ? 'English' : 'தமிழ்'; document.documentElement.lang = lang; if (BANK.length) renderPractice(true); if (M) showQ(); if (window.LEARN) LEARN.refresh(); if (window.NOTES) NOTES.refresh(); if (window.TAMIL) TAMIL.refresh(); }
 $('#lang').onclick = () => { lang = lang==='ta'?'en':'ta'; store.set('lang',lang); applyLang(); };
 
 /* ---------- routing ---------- */

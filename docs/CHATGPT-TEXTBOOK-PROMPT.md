@@ -66,3 +66,52 @@ SELF-CHECK before the zip: CSV has 5 columns on every row; every JSONL line is v
 
 Start with step 1.
 ```
+
+---
+
+# Extra extractions (paste in the same chat when needed)
+
+Always add this line if the PDF's Tamil text looks broken or the pages are scans:
+```
+These PDFs have a broken Tamil text layer. Always read the PAGE IMAGES (OCR/vision), never the extracted text. If a word is unclear in the image, skip it.
+```
+
+## A. Real past-year questions of a topic → `<topic>_pyq.jsonl`
+
+```
+For the topic we are on, extract ONLY the real previous-year TNPSC questions printed in the material (sections like "முந்தைய ஆண்டு வினாக்கள்" / "Previous year questions"). Do not include model or practice questions, and do not create new ones.
+File: <topic>_pyq.jsonl (same topic prefix as the notes, no part suffix needed), one JSON object per line:
+{"part":"A","unit":"G","q_en":"","q_ta":"...","opts_en":[],"opts_ta":["","","",""],"answer":"B","explanation":"...","elimination":"...","source":"<book>, Topic <n>, p.47","year":"2019","exam":"Group 4","sec":"<matching sub-heading of our notes>"}
+- year and exam exactly as printed (e.g. "2019", "Group 4"; "Group 2A"). If the year is not printed, write "unknown".
+- Copy question and options exactly as printed, in the printed order. Use the answer printed in the book; if none is printed, work it out from the book's rules and say so in explanation.
+- explanation: why the answer is right (the rule, with page). elimination: the rule that rules out each wrong option.
+Give the file in a zip named <topic>_pyq.zip, and show the count per year before the zip.
+```
+
+## B. Thirukkural → `thirukkural_kural.csv` (or `thirukkural_p<from>-<to>_kural.csv` in parts)
+
+```
+From the Thirukkural material, make ONE row per kural, for every kural in the material, in kural-number order.
+File: thirukkural_kural.csv (split into parts of ~150 rows named thirukkural_p<from>-<to>_kural.csv if needed). Header exactly:
+no,paal,adhikaram_no,adhikaram,line1,line2,meaning_ta,meaning_en,keywords,page
+- no = kural number (1–1330); adhikaram_no = (no−1)÷10 + 1; paal = அறத்துப்பால் / பொருட்பால் / காமத்துப்பால்.
+- line1, line2: the two lines copied EXACTLY (same spacing/spelling as printed).
+- meaning_ta: the meaning given in the material (short). meaning_en: a short English meaning in your own words.
+- keywords: 2–4 Tamil keywords a student might search (e.g. "வாய்மை பொய்").
+- Put any text with commas inside double quotes. Skip a kural rather than guess a word.
+Give a zip and tell me how many kurals and which அதிகாரங்கள் are covered.
+```
+
+## C. Word lists for vocabulary questions → `<topic>_words.csv`
+
+```
+From the topic we are on (or the whole unit), list every word item useful for TNPSC Part A vocabulary questions.
+File: <topic>_words.csv. Header exactly: type,word,answer,detail,page
+type must be one of:
+  term (English technical term → Tamil கலைச்சொல்) · synonym (word → meaning / ஒருபொருட் சொல்) · antonym (word → எதிர்ச்சொல்)
+  oneletter (ஓரெழுத்து ஒருமொழி → meaning) · marabu (மரபுச் சொல்: e.g. "யானை" → "பிளிறும்", "மாங்காய்" → "மாந்தோப்பு") · idiom (மரபுத்தொடர் → meaning)
+  proverb (பழமொழி → meaning) · plural (ஒருமை → பன்மை) · sound (animal/object → ஒலி மரபு) · other
+- word and answer copied EXACTLY as printed; detail = a short note or the source line (optional); page = printed page.
+- One item per row; no duplicates; text with commas inside double quotes. Only items printed in the material.
+Give a zip named <topic>_words.zip and the count per type.
+```

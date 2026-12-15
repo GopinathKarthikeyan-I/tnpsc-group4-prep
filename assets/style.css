@@ -214,3 +214,14 @@ article.notes ol,article.notes ul{padding-left:22px}article.notes ul.cov{list-st
 @media (max-width:820px){.nlayout{grid-template-columns:1fr}.toc{position:static;max-height:none;flex-direction:row;flex-wrap:wrap}#chatBtn span{display:none}#chat{right:12px;bottom:12px}}
 @media print{#chat{display:none}}
 .t.nt td,.t.nt th{text-align:left!important}
+/* ---------- Thirukkural & word drills ---------- */
+.kday .card{border:2px solid #e0a100;background:#fffaf0}
+.kural .kmeta{font-size:13px;color:var(--muted)}.klines{font-size:20px;line-height:1.7;font-weight:600;margin:6px 0}
+.kural details summary{cursor:pointer;color:var(--brand);font-weight:600}
+.kbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.kbar input,.kbar select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px}.kbar .wide{flex:1;min-width:200px;width:auto}
+.flip{position:relative;height:220px;perspective:900px;cursor:pointer;max-width:520px;margin:10px auto}
+.fside{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:18px;border:2px solid var(--line);background:#fff;font-size:28px;font-weight:700;text-align:center;padding:14px;backface-visibility:hidden;transition:transform .45s}
+.fside small{font-size:14px;font-weight:400;color:var(--muted)}.fside.back{transform:rotateY(180deg);background:#eef7f1;border-color:#bfe0cb;font-size:24px}
+.flip.on .front{transform:rotateY(180deg)}.flip.on .back{transform:rotateY(360deg)}
+.pyqtag{display:inline-block;background:#fff4d6;border:1px solid #f1dfa6;border-radius:10px;padding:2px 10px;font-size:13px;font-weight:700;margin-bottom:6px}
+#tqf{height:100%;background:var(--brand);transition:width .3s}

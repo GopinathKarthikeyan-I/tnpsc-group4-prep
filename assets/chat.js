@@ -23,14 +23,17 @@ function search(q, n=6){
     // exact token, plus prefix matches (Tamil words take many endings: புணர்ச்சி → புணர்ச்சியில்)
     const keys = INV.has(t) ? [t] : [];
     if(t.length>=3) for(const k of INV.keys()) if(k!==t && (k.startsWith(t) || (k.length>=4 && t.startsWith(k)))) keys.push(k);
-    const seen = new Set();
-    for(const k of keys){ const idf=Math.log(1+(N-DF.get(k)+.5)/(DF.get(k)+.5)); const w = k===t?1:.7;
-      for(const [i,c] of INV.get(k)){ score[i]+= w*idf*(c*2.2)/(c+1.2*(.25+.75*LEN[i]/AVG)); if(!seen.has(i)){ seen.add(i); hits[i]++; } } }
+    // one contribution per passage per query word: the best of its exact / prefix forms (rare words weigh more)
+    const best = new Map(); const dfT = keys.reduce((m,k)=>m+DF.get(k),0);
+    const idf = Math.log(1+(N-Math.min(N,dfT)+.5)/(Math.min(N,dfT)+.5));
+    for(const k of keys){ const w = k===t?1:.8;
+      for(const [i,c] of INV.get(k)){ const v = w*idf*(c*2.2)/(c+1.2*(.25+.75*LEN[i]/AVG)); if(v>(best.get(i)||0)) best.set(i,v); } }
+    best.forEach((v,i)=>{ score[i]+=v; hits[i]++; });
   }
   const res=[]; for(let i=0;i<N;i++) if(score[i]>0) res.push([i, score[i]*(1+.5*(hits[i]-1))]);
   return res.sort((a,b)=>b[1]-a[1]).slice(0,n).map(([i,s])=>({...DOCS[i], score:s}));
 }
-const KIND = d => ({note:'📗 '+U('Study notes','குறிப்புகள்'), fact:'🧠 '+U('Fact','தகவல்'), q:'📜 '+U('Past paper','முந்தைய வினா'), sq:'✏️ '+U('Practice question','பயிற்சி வினா'), apt:'🧮 '+U('Aptitude guide','திறனறிவு')}[d.k]);
+const KIND = d => ({note:'📗 '+U('Study notes','குறிப்புகள்'), fact:'🧠 '+U('Fact','தகவல்'), q:'📜 '+U('Past paper','முந்தைய வினா'), sq:'✏️ '+U('Practice question','பயிற்சி வினா'), pyq:'📜 '+U('Real TNPSC (book)','உண்மை TNPSC வினா'), word:'🔤 '+U('Word list','சொல் பட்டியல்'), kural:'📜 '+U('Thirukkural','திருக்குறள்'), apt:'🧮 '+U('Aptitude guide','திறனறிவு')}[d.k]);
 function snippet(text, q, len=260){
   const words = TOK(q).filter(t=>!STOP.has(t)); let pos=0;
   for(const w of words){ const p=text.toLowerCase().indexOf(w.slice(0,Math.max(3,w.length-2))); if(p>=0){ pos=Math.max(0,p-60); break; } }
@@ -39,7 +42,7 @@ function snippet(text, q, len=260){
   return s;
 }
 function resultCard(d, q, n){
-  const open = (d.k==='q'||d.k==='sq') ? `<button class="linkbtn" data-q="${esc(d.id)}">${U('Open question','வினாவைத் திற')}</button>` : `<a href="${d.l}">${U('Open','திற')} →</a>`;
+  const open = (d.k==='q'||d.k==='sq'||d.k==='pyq') ? `<button class="linkbtn" data-q="${esc(d.id)}">${U('Open question','வினாவைத் திற')}</button>` : `<a href="${d.l}">${U('Open','திற')} →</a>`;
   return `<div class="cres"><div class="cmeta"><span class="cn">[${n}]</span> ${KIND(d)} · <b>${esc(d.t)}</b></div><div class="csnip">${snippet(d.x,q)}</div>${open}</div>`;
 }
 

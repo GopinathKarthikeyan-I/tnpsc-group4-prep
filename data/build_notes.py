@@ -97,12 +97,12 @@ def book_of(topic):
 
 def run(OUT, bank):
     ndir = os.path.join(ROOT, 'notes'); os.makedirs(f'{OUT}/notes', exist_ok=True)
-    idx, qs = [], []
+    idx, qs, words, kurals = [], [], [], {}
     for d in sorted(glob.glob(os.path.join(ndir, '*'))):
         if not os.path.isdir(d): continue
         topic = os.path.basename(d)
-        parts = sorted({re.sub(r'_(notes\.md|facts\.csv|mcq\.jsonl)$', '', os.path.basename(f)) for f in glob.glob(f'{d}/*_*.*') if not f.endswith('index.md')}, key=part_key)
-        title, merged, anchors, facts, tq = '', {k: [] for _, k in SEC}, [], [], []
+        parts = sorted({re.sub(r'_(notes\.md|facts\.csv|mcq\.jsonl|pyq\.jsonl|words\.csv|kural\.csv)$', '', os.path.basename(f)) for f in glob.glob(f'{d}/*_*.*') if not f.endswith('index.md')}, key=part_key)
+        title, merged, anchors, facts, tq, pyq = '', {k: [] for _, k in SEC}, [], [], [], []
         for p in parts:
             nf = f'{d}/{p}_notes.md'
             if os.path.exists(nf):
@@ -114,6 +114,18 @@ def run(OUT, bank):
             if os.path.exists(ff):
                 for r in list(csv.reader(open(ff, encoding='utf-8')))[1:]:
                     if len(r) == 5: facts.append(dict(type=r[0], item=r[1], answer=r[2], detail=r[3], page=r[4]))
+            for kind, store in (('pyq', pyq),):
+                pf = f'{d}/{p}_{kind}.jsonl'
+                if os.path.exists(pf): store += [json.loads(l) for l in open(pf, encoding='utf-8') if l.strip()]
+            wf = f'{d}/{p}_words.csv'
+            if os.path.exists(wf):
+                for r in list(csv.reader(open(wf, encoding='utf-8')))[1:]:
+                    if len(r) == 5: words.append(dict(type=r[0], word=r[1], answer=r[2], detail=r[3], page=r[4], topic=topic))
+            kf = f'{d}/{p}_kural.csv'
+            if os.path.exists(kf):
+                for r in list(csv.reader(open(kf, encoding='utf-8')))[1:]:
+                    if len(r) == 10 and r[0].isdigit():
+                        kurals[int(r[0])] = dict(n=int(r[0]), paal=r[1], an=int(r[2]) if r[2].isdigit() else (int(r[0]) - 1) // 10 + 1, adh=r[3], l1=r[4], l2=r[5], mta=r[6], men=r[7], kw=r[8], page=r[9])
             mf = f'{d}/{p}_mcq.jsonl'
             if os.path.exists(mf):
                 for l in open(mf, encoding='utf-8'):
@@ -123,6 +135,7 @@ def run(OUT, bank):
             _, secs = split_sections(open(ix, encoding='utf-8').read())
             for k in ('exam', 'recap'):
                 if secs.get(k): merged[k] = [secs[k]]
+        has_notes = bool(title or any(merged.values()))
         bk, bname = book_of(topic)
         m = re.match(r'.*?(?:Unit|Topic|அலகு)\s*(\d+)\s*[:：]\s*(.*)', title)
         short = m[2].strip() if m else (title or topic)
@@ -140,16 +153,29 @@ def run(OUT, bank):
             if en and q.get('q_ta'): b['qt'] = q['q_ta']
             if en and q.get('opts_ta'): b['ot'] = q['opts_ta']
             qs.append(b)
-        page['nq'] = len(tq)
+        for i, q in enumerate(pyq, 1):
+            en = bool(q.get('q_en'))
+            b = dict(id=f'PYQ-{topic}-{i}', src='Past TNPSC (book)', part=q['part'], unit=q['unit'], tp='sn:' + topic, pyq=str(q.get('year', '')),
+                     exam=q.get('exam', ''), q=q['q_en'] if en else q['q_ta'], o=q['opts_en'] if en else q['opts_ta'], a=q['answer'],
+                     x=q.get('explanation', ''), e=q.get('elimination', ''), s=q.get('source', ''), lvl=3, sec=q.get('sec', ''))
+            if en and q.get('q_ta'): b['qt'] = q['q_ta']
+            if en and q.get('opts_ta'): b['ot'] = q['opts_ta']
+            qs.append(b)
+        page['nq'] = len(tq); page['npyq'] = len(pyq)
+        if not has_notes: continue
         json.dump(page, open(f'{OUT}/notes/{topic}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-        idx.append({k: page[k] for k in ('id', 'book', 'bookname', 'title', 'short', 'num')} | {'nq': len(tq), 'nf': len(facts), 'ns': len(anchors), 'parts': len(parts)})
+        idx.append({k: page[k] for k in ('id', 'book', 'bookname', 'title', 'short', 'num')} | {'nq': len(tq), 'npyq': len(pyq), 'nf': len(facts), 'ns': len(anchors), 'parts': len(parts)})
     json.dump(idx, open(f'{OUT}/notes/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     with open(f'{OUT}/q-notes.json', 'w') as f:
         f.write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in qs) + '\n]\n')
-    build_search(OUT, bank + qs, idx)
+    words.sort(key=lambda w: (w['type'], w['word']))
+    json.dump(words, open(f'{OUT}/words.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump([kurals[k] for k in sorted(kurals)], open(f'{OUT}/kural.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    print('Words:', len(words), '· Kurals:', len(kurals), '· Book PYQs:', sum(1 for q in qs if q.get('pyq')))
+    build_search(OUT, bank + qs, idx, words, [kurals[k] for k in sorted(kurals)])
     return len(idx), len(qs)
 
-def build_search(OUT, bank, idx):
+def build_search(OUT, bank, idx, words=(), kurals=()):
     docs = []
     def add(kind, title, text, link, **kw):
         text = re.sub(r'\s+', ' ', text).strip()
@@ -172,7 +198,8 @@ def build_search(OUT, bank, idx):
         ai = 'ABCD'.index(q['a']); ans = q['o'][ai]
         if q.get('ot'): ans += f" / {q['ot'][ai]}"
         txt = ' '.join(filter(None, [q['q'], q.get('qt', ''), 'Answer: ' + str(ans), q.get('x', ''), q.get('e', '')]))
-        if q['src'] == 'Study notes': add('sq', f"{q.get('sec') or q['tp'][3:]} · Q{q['id'].split('-')[-1]}", txt, '', id=q['id'])
+        if q.get('pyq'): add('pyq', f"TNPSC {q.get('exam') or ''} {q['pyq']} · {q.get('sec') or q['tp'][3:]}".strip(), txt, '', id=q['id'])
+        elif q['src'] == 'Study notes': add('sq', f"{q.get('sec') or q['tp'][3:]} · Q{q['id'].split('-')[-1]}", txt, '', id=q['id'])
         else: add('q', f"{q['src'].replace('G4-', 'Group 4 ')} · Q{q['id'].split('-')[-1]}", txt, '', id=q['id'])
     for f in sorted(glob.glob(f'{OUT}/learn/*.json')):
         if f.endswith('index.json'): continue
@@ -181,5 +208,9 @@ def build_search(OUT, bank, idx):
             for s in t['sections']:
                 add('apt', f"{t['title'][lang]} › {plain(s['h'][lang])}", plain(s['body'][lang]), f"#learn?t={tid}&v=learn")
         add('apt', f"{t['title']['en']} — formulas", ' · '.join(f"{x['f']} — {x['d']['en']} / {x['d']['ta']}" for x in t['formulas']), f"#learn?t={tid}&v=cheat")
+    for w in words:
+        add('word', f"{w['word']} → {w['answer']}"[:70], f"{w['word']} — {w['answer']}. {w['detail']} ({w['type']}, p.{w['page']})", f"#words?t={w['type']}&q={w['word']}")
+    for k in kurals:
+        add('kural', f"குறள் {k['n']} · {k['adh']}", f"{k['l1']} {k['l2']} — {k['mta']} {k['men']} {k['kw']}", f"#kural?n={k['n']}")
     json.dump(docs, open(f'{OUT}/search.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print('Search index:', len(docs), 'chunks,', os.path.getsize(f'{OUT}/search.json') // 1024, 'KB')

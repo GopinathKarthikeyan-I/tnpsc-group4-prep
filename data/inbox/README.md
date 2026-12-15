@@ -18,6 +18,9 @@ The import writes `REPORT.md` here with only the problems (❌ skipped, ⚠️ i
 <topic>[_p<from>-<to>]_facts.csv
 <topic>[_p<from>-<to>]_mcq.jsonl
 <topic>_index.md                    (optional, after the last part of a split topic)
+<topic>_pyq.jsonl                   real past-year TNPSC questions of the topic
+<topic>_words.csv                   word lists (technical terms, opposites, idioms, proverbs …) → Word drills page
+thirukkural[_p<a>-<b>]_kural.csv     one row per kural → Thirukkural page
 ```
 
 `<topic>` = `std10_social_history_u3`, or for mixed / reference books `govtamil_01_punarchi`.
