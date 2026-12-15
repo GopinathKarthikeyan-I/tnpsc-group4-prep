@@ -252,3 +252,4 @@ article.notes:has(.wgrid.hide) .whint{display:block}
 .t.nt tr:nth-child(even) td{background:#fbf8f2}.t.nt th{background:#f3ede2;font-size:14px}.t.nt td,.t.nt th{padding:8px 12px}
 @media (max-width:820px){.toc{display:none}.tocsel{display:block}.wgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.wc .wj{font-size:16.5px}.wbar{top:96px}article.notes h3{font-size:19px}.nnav .btn{font-size:14px}}
 .toc{overflow-x:hidden;flex-wrap:nowrap!important;flex:none}.toc>*{flex-shrink:0}.toc a{overflow-wrap:anywhere}
+.tocsel{width:100%!important;max-width:none!important}
