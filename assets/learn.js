@@ -245,4 +245,5 @@ async function onRoute(){
 window.LEARN = { refresh: onRoute, confetti };
 addEventListener('hashchange', onRoute);
 document.addEventListener('bankready', onRoute);
+if (A.BANK && A.BANK.length) onRoute();  // bank may already be loaded before this script ran
 })();
