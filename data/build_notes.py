@@ -37,6 +37,8 @@ def md2html(md, anchors=None, prefix='s'):
         if tbl:
             rows = [[c.strip() for c in r.strip().strip('|').split('|')] for r in tbl]
             rows = [r for r in rows if not all(re.fullmatch(r':?-{2,}:?', c) for c in r if c)]
+            if rows and len(rows[0]) == 3 and re.search(r'பிரித்து|split', rows[0][1], re.I):
+                out.append(word_cards(rows[1:])); tbl = []; return
             if rows:
                 h = '<tr>' + ''.join(f'<th>{inline(c)}</th>' for c in rows[0]) + '</tr>'
                 b = ''.join('<tr>' + ''.join(f'<td>{inline(c)}</td>' for c in r) + '</tr>' for r in rows[1:])
@@ -70,7 +72,51 @@ def md2html(md, anchors=None, prefix='s'):
             lst[1].append(f'<li>{item}</li>'); continue
         flush_l(); para.append(s.strip())
     flush_p(); flush_l(); flush_t()
-    return '\n'.join(out)
+    return '\n'.join(group_sections(boxes(out)) if anchors is not None else boxes(out))
+
+BOX = [('spot', r'எப்படிக் கண்டறிவது|how to (?:identify|spot)', '🔍'), ('example', r'படிப்படியான சான்று|worked example', '✍️'),
+       ('mistake', r'பொதுவான தவறு|common mistake', '⚠️'), ('note', r'மூல நூல் குறிப்பு|அச்சுக் குறிப்பு|source note', 'ℹ️')]
+
+def boxes(blocks):
+    """Wrap 'how to spot' / 'worked example' (+ the list after it) / 'common mistake' / source notes in coloured boxes."""
+    res, i = [], 0
+    while i < len(blocks):
+        b = blocks[i]; kind = next(((k, ic) for k, rx, ic in BOX if re.match(r'<p><b>(?:' + rx + ')', b, re.I)), None)
+        if not kind: res.append(b); i += 1; continue
+        k, ic = kind; body = [b.replace('<p><b>', f'<p><b>{ic} ', 1)]
+        if k in ('spot', 'example') and re.fullmatch(r'<p><b>[^<]*</b>(?:\s*[—:–-]?\s*[^<]{0,80})?</p>', body[0]):
+            while i + 1 < len(blocks) and (blocks[i + 1].startswith(('<ol', '<ul')) or (blocks[i + 1].startswith('<p>') and not blocks[i + 1].startswith('<p><b>'))):
+                body.append(blocks[i + 1]); i += 1
+                if body[-1].startswith(('<ol', '<ul')): break
+        res.append(f'<div class="nbox {k}">' + ''.join(body) + '</div>'); i += 1
+    return res
+
+def group_sections(blocks):
+    """One <section> per ### heading so the page can show a single section at a time."""
+    res, cur, pre = [], None, []
+    def close():
+        if cur is not None:
+            kind = 'words' if any('class="wgrid"' in x for x in cur[1]) else 'concept'
+            res.append(f'<section class="nsec" data-s="{cur[0]}" data-k="{kind}">' + '\n'.join(cur[1]) + '</section>')
+    for b in blocks:
+        m = re.match(r'<h3 id="(s\d+)">', b)
+        if m: close(); cur = (m[1], [b] + pre); pre = []
+        elif cur is None: pre.append(b)
+        else: cur[1].append(b)
+    close()
+    return res + pre
+
+def word_cards(rows):
+    """Joined word | split | page table → cards grouped by page (page shown once per group)."""
+    out, last = ['<div class="wgrid">'], None
+    for r in rows:
+        if len(r) < 3 or not r[0]: continue
+        pm = re.match(r'(?:p\.|ப\.)?\s*([\d–-]+)\s*(.*)', r[2]); pg, note = (pm[1], pm[2].strip(' ()')) if pm else (r[2], '')
+        if pg != last: out.append(f'<div class="wpg">ப. / p. {inline(pg)}</div>'); last = pg
+        split = inline(r[1]).replace(' + ', ' <i>+</i> ')
+        out.append(f'<div class="wc{" odd" if note else ""}"><b class="wj">{inline(r[0])}</b><span class="ws">{split}</span>'
+                   + (f'<span class="wn">{inline(note)}</span>' if note else '') + '</div>')
+    return ''.join(out) + '</div>'
 
 def split_sections(md):
     title, cur, secs = '', None, {}

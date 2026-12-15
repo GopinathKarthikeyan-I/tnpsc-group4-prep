@@ -30,8 +30,35 @@ async function page(box, id, tab, sec){
   const order = TABS.map(x=>x[0]).filter(k=>k==='practice'?t.nq:k==='pyq'?t.npyq:(t[k]||'').length); const i = order.indexOf(tab);
   const footer = nav(order[i-1], order[i+1]);
   if(tab==='learn'){
-    b.innerHTML = `<div class="nlayout"><nav class="toc"><b>${U('In this chapter','இந்தப் பாடத்தில்')}</b>${t.toc.map(s=>`<a href="#notes?t=${id}&v=learn&s=${s.id}" data-s="${s.id}">${esc(s.title)}</a>`).join('')}</nav><article class="card notes">${t.learn}</article></div>` + footer;
-    if(sec){ const el=document.getElementById(sec); if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.add('flash'); } }
+    const tmp=document.createElement('div'); tmp.innerHTML=t.learn; const secs=[...tmp.querySelectorAll('section.nsec')];
+    if(!secs.length){ b.innerHTML = `<article class="card notes">${t.learn}</article>` + footer; return; }
+    const pos=store.get('notes_pos',{}), seen=store.get('notes_seen',{}); const sn=new Set(seen[id]||[]);
+    let k=Math.max(0, secs.findIndex(x=>x.dataset.s===(sec||pos[id]))); const cur=secs[k], sid=cur.dataset.s;
+    pos[id]=sid; store.set('notes_pos',pos); sn.add(sid); seen[id]=[...sn]; store.set('notes_seen',seen);
+    const title=x=>x.querySelector('h3')?.textContent||'';
+    const G=[['concept','📘',U('Concepts','கருத்துகள்')],['words','📚',U('Word bank','சொல் வங்கி')]].filter(g=>secs.some(x=>x.dataset.k===g[0]));
+    const link=x=>`#notes?t=${id}&v=learn&s=${x.dataset.s}`;
+    const toc=G.map(([g,ic,lab])=>`<div class="tg">${ic} ${lab}</div>`+secs.filter(x=>x.dataset.k===g).map(x=>`<a href="${link(x)}" class="${x===cur?'on':''} ${sn.has(x.dataset.s)?'seen':''}">${esc(title(x))}</a>`).join('')).join('');
+    const sel=`<select class="tocsel" id="tocsel" aria-label="${U('Jump to section','பிரிவுக்குச் செல்')}">${G.map(([g,ic,lab])=>`<optgroup label="${ic} ${lab}">`+secs.map((x,j)=>x.dataset.k===g?`<option value="${x.dataset.s}" ${x===cur?'selected':''}>${j+1}. ${esc(title(x))}${sn.has(x.dataset.s)&&x!==cur?' ✓':''}</option>`:'').join('')+'</optgroup>').join('')}</select>`;
+    const glab=G.find(g=>g[0]===cur.dataset.k); const prev=secs[k-1], next=secs[k+1];
+    const words=cur.querySelector('.wgrid'); const hide=store.get('words_hide',false);
+    const bar = words ? `<div class="wbar"><input id="wq" type="search" placeholder="${U('Search words…','சொற்களைத் தேடு…')}"><button class="btn ghost" id="wh">${hide?'👁 '+U('Show answers','விடைகளைக் காட்டு'):'🙈 '+U('Hide answers','விடைகளை மறை')}</button><span class="muted small" id="wcnt"></span></div><p class="muted small whint">${U('Hidden mode: tap a card to see its split.','மறைப்பு நிலை: அட்டையைத் தொட்டுப் பிரிப்பைப் பார்க்கவும்.')}</p>` : '';
+    const h3=cur.querySelector('h3'); if(h3 && bar) h3.insertAdjacentHTML('afterend', bar);
+    const navb=`<div class="nnav">${prev?`<a class="btn ghost" href="${link(prev)}">← ${esc(title(prev))}</a>`:(order[i-1]?`<a class="btn ghost" href="#notes?t=${id}&v=${order[i-1]}">← ${U('Back','முன்')}</a>`:'<span></span>')}${next?`<a class="btn" href="${link(next)}">${esc(title(next))} →</a>`:(order[i+1]?`<a class="btn" href="#notes?t=${id}&v=${order[i+1]}">${U('Next','அடுத்து')}: ${U('Remember','நினைவில்')} →</a>`:'')}</div>`;
+    b.innerHTML = `<div class="nlayout"><nav class="toc">${toc}</nav><div class="nmain">${sel}
+      <div class="nprog"><span>${glab?glab[1]+' '+glab[2]+' · ':''}${U('Section','பிரிவு')} ${k+1} / ${secs.length}</span><span class="muted small">✓ ${sn.size}/${secs.length}</span><div class="bar"><i style="width:${Math.round(sn.size/secs.length*100)}%"></i></div></div>
+      <article class="card notes">${cur.innerHTML}</article>${navb}</div></div>`;
+    $('#tocsel').onchange=e=>location.hash=`#notes?t=${id}&v=learn&s=${e.target.value}`;
+    const onl=b.querySelector('.toc a.on'), tc=b.querySelector('.toc'); if(onl&&tc) tc.scrollTop=onl.offsetTop-tc.clientHeight/2;
+    if(sec){ const tb=document.querySelector('.tabs'); if(tb) scrollTo(0, tb.getBoundingClientRect().top+scrollY-110); }
+    const g=b.querySelector('.wgrid');
+    if(g){ g.classList.toggle('hide',hide); const cards=[...g.querySelectorAll('.wc')], cnt=$('#wcnt');
+      const count=()=>cnt.textContent=`${cards.filter(c=>!c.hidden).length} ${U('words','சொற்கள்')}`; count();
+      cards.forEach(c=>{ c.tabIndex=0; c.onclick=c.onkeydown=e=>{ if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ') return; if(g.classList.contains('hide')){ e.preventDefault(); c.classList.toggle('show'); } }; });
+      $('#wq').oninput=e=>{ const v=e.target.value.trim(); cards.forEach(c=>c.hidden=!!v&&!c.textContent.includes(v));
+        g.querySelectorAll('.wpg').forEach(p=>{ let n=p.nextElementSibling, any=false; while(n&&!n.classList.contains('wpg')){ if(!n.hidden) any=true; n=n.nextElementSibling; } p.hidden=!any; }); count(); };
+      $('#wh').onclick=e=>{ const h=!g.classList.contains('hide'); store.set('words_hide',h); g.classList.toggle('hide',h); cards.forEach(c=>c.classList.remove('show'));
+        e.target.textContent=h?'👁 '+U('Show answers','விடைகளைக் காட்டு'):'🙈 '+U('Hide answers','விடைகளை மறை'); }; }
   } else if(tab==='memory'){
     const facts = t.facts.length ? `<h2>${U('Facts to remember','நினைவில் வைக்க வேண்டியவை')}</h2><input id="ff" class="wide" placeholder="${U('Filter facts…','தேடு…')}"><div class="tw"><table class="t nt" id="ft"><tr><th>${U('Item','உருப்படி')}</th><th>${U('Answer','விடை')}</th><th>${U('Note','குறிப்பு')}</th><th>p.</th></tr>${t.facts.map(f=>`<tr><td>${esc(f.item)}</td><td><b>${esc(f.answer)}</b></td><td>${esc(f.detail)}</td><td>${esc(f.page)}</td></tr>`).join('')}</table></div>` : '';
     b.innerHTML = `<article class="card notes">${t.memory}${facts}</article>` + footer;
