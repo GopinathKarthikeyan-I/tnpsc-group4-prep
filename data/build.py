@@ -124,7 +124,7 @@ json.dump(stats, open(f'{OUT}/stats.json', 'w'), ensure_ascii=False, indent=1)
 print(len(bank), 'questions;', collections.Counter((b['src'], b['part']) for b in bank)); print(json.dumps(stats['pa_mix']))
 
 # ---- cache-busting: stamp each asset link in index.html with a short content hash ----
-import hashlib
+import hashlib, re
 _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _ix = os.path.join(_root, 'index.html'); _h = open(_ix, encoding='utf-8').read()
 def _stamp(m):
