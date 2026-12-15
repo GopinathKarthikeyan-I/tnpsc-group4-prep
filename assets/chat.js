@@ -6,7 +6,7 @@ const A = window.APP; const {$, esc, qHTML, reveal} = A;
 const U = (en,ta) => A.lang==='ta' ? ta : en;
 let DOCS=null, INV=null, DF=null, LEN=null, AVG=0, busy=false;
 const TOK = s => (String(s).toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[]).filter(w=>w.length>1);
-const STOP = new Set('the a an of in on to is are was were and or for by with what which who whom when where why how does do did from at as be this that it its about give tell me explain பற்றி என்ன யார் எது எங்கு எப்போது ஏன் எப்படி ஆகும் உள்ள ஒரு மற்றும் கூறுக விளக்குக எத்தனை எவ்வளவு என்றால் எவை எந்த எந்தக் என்று உள்ளன இது அது much many.split(' '));
+const STOP = new Set('the a an of in on to is are was were and or for by with what which who whom when where why how does do did from at as be this that it its about give tell me explain பற்றி என்ன யார் எது எங்கு எப்போது ஏன் எப்படி ஆகும் உள்ள ஒரு மற்றும் கூறுக விளக்குக எத்தனை எவ்வளவு என்றால் எவை எந்த எந்தக் என்று உள்ளன இது அது much many'.split(' '));
 
 async function load(){
   if(DOCS) return;
